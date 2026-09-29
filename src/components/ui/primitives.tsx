@@ -2,6 +2,7 @@
 import { AlertTriangle, Info } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useSlidingPill } from "@/lib/use-sliding-pill";
 import { TextReveal } from "./TextReveal";
 import { formatINR, formatINRCompact, formatPct, toneOf } from "@/lib/format";
 
@@ -147,8 +148,17 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
 /** Segmented control with an animated active pill. */
 export function Segmented<T extends string>({ options, value, onChange, label, size = "md" }: { options: readonly (NoInfer<T> | { value: NoInfer<T>; label: string })[]; value: T; onChange: (v: T) => void; label: string; size?: "sm" | "md" }) {
   const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+  const { barRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>(value);
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex items-center rounded-lg border border-line bg-canvas/70 p-0.5 backdrop-blur">
+    <div ref={barRef} role="radiogroup" aria-label={label} className="relative inline-flex items-center rounded-lg border border-line bg-canvas/70 p-0.5 backdrop-blur">
+      <span
+        ref={pillRef}
+        aria-hidden
+        className={cn(
+          "t-tabs-pill top-0.5 rounded-md bg-[linear-gradient(180deg,rgba(212,175,106,0.22),rgba(212,175,106,0.08))] shadow-[0_1px_0_rgba(255,236,190,0.15)_inset,0_0_16px_-6px_rgba(212,175,106,0.5)]",
+          size === "sm" ? "h-6" : "h-7",
+        )}
+      />
       {opts.map((o) => {
         const active = o.value === value;
         return (
@@ -156,11 +166,12 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
             key={o.value}
             role="radio"
             aria-checked={active}
+            data-active={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative rounded-md font-medium transition-colors",
+              "relative z-[1] rounded-md font-medium transition-colors duration-200",
               size === "sm" ? "h-6 px-2 text-[11px]" : "h-7 px-2.5 text-xs",
-              active ? "bg-[linear-gradient(180deg,rgba(212,175,106,0.22),rgba(212,175,106,0.08))] text-accent-bright shadow-[0_1px_0_rgba(255,236,190,0.15)_inset,0_0_16px_-6px_rgba(212,175,106,0.5)]" : "text-ink-3 hover:text-ink-2",
+              active ? "text-accent-bright" : "text-ink-3 hover:text-ink-2",
             )}
           >
             {o.label}

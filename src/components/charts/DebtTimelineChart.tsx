@@ -25,7 +25,7 @@ export function DebtTimelineChart({
   });
 
   return (
-    <AreaChart data={chartData} xDataKey="date" className="h-full" aspectRatio="auto" margin={{ top: 8, right: 8, bottom: 24, left: 0 }}>
+    <AreaChart data={chartData} xDataKey="date" className="h-full" aspectRatio="auto" margin={{ top: 8, right: 64, bottom: 24, left: 8 }}>
       <Grid horizontal />
       {series.map((s) => (
         <Area key={s.id} dataKey={s.id} stroke={colors[s.id]} strokeWidth={1.5} fill={colors[s.id]} fillOpacity={0.12} showHighlight={false} />

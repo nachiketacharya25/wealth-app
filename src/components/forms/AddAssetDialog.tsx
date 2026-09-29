@@ -80,7 +80,7 @@ export function AddAssetDialog({ open, onClose }: { open: boolean; onClose: () =
         <Field label="Notes (optional)">
           <input name="notes" maxLength={300} className="input" placeholder="How you estimated the value" />
         </Field>
-        {error && <p className="text-sm text-neg">{error}</p>}
+        {error && <p role="alert" className="t-error-msg text-sm text-neg">{error}</p>}
         <p className="text-[11px] text-ink-3">Manual values are shown exactly as entered, with the date you last updated them.</p>
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" className="btn" onClick={onClose}>

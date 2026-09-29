@@ -7,7 +7,7 @@ import { CHART } from "@/lib/palette";
 export function PortfolioValueChart({ series }: { series: { t: string; value: number; invested: number }[] }) {
   const data = series.map((s) => ({ ...s, date: new Date(s.t) }));
   return (
-    <LineChart data={data} xDataKey="date" className="h-full" aspectRatio="auto">
+    <LineChart data={data} xDataKey="date" className="h-full" aspectRatio="auto" margin={{ top: 8, right: 64, bottom: 24, left: 8 }}>
       <Grid horizontal />
       <Line dataKey="invested" stroke={CHART.liabilities} strokeWidth={1.5} />
       <Line dataKey="value" stroke={CHART.assets} strokeWidth={2} />

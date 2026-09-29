@@ -7,6 +7,7 @@ import { CashFlowChart, NetCashFlowChart, preloadCharts } from "@/components/cha
 import { Legend } from "@/components/charts/Legend";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Card, CardHeader, ErrorState, Metric, Notice, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useApi } from "@/lib/api";
 import { formatDateShort, formatINR, formatINRCompact, formatMonth, formatPct } from "@/lib/format";
 import { CHART, SERIES } from "@/lib/palette";
@@ -65,7 +66,7 @@ export function AnalyticsView() {
   const netData = data.flows.map((f) => ({ label: formatMonth(f.month), net: f.net, month: f.month }));
 
   return (
-    <div>
+    <ScrollReveal>
       {header}
 
       <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-3 xl:grid-cols-6">
@@ -166,7 +167,7 @@ export function AnalyticsView() {
       <Notice className="mt-6">
         Spending = posted expenses minus refunds. Transfers between your own accounts, investments and card bill payments are excluded so nothing is counted twice. EMIs are shown separately. Categories can be changed on any transaction.
       </Notice>
-    </div>
+    </ScrollReveal>
   );
 }
 

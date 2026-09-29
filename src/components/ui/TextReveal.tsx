@@ -1,24 +1,42 @@
-import { Fragment } from "react";
+"use client";
+import { useRef } from "react";
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { useGSAP } from "@gsap/react";
+import { cn } from "@/lib/cn";
+
+if (typeof window !== "undefined") gsap.registerPlugin(SplitText);
 
 /**
- * Word-by-word reveal: each word rises out of a mask and de-blurs (`.reveal-word` in globals.css).
- * Pure CSS, so it plays before hydration, renders the same markup on server and client, and is
- * switched off by the global reduced-motion rule. The words stay real text separated by real
- * spaces, so screen readers and crawlers read the title exactly once.
+ * Word-by-word reveal via GSAP SplitText: each word rises out of a clip mask and de-blurs.
+ * SplitText only wraps the text, so screen readers and crawlers read the title once.
+ * `.text-reveal` is hidden until GSAP is ready only when scripting is on (see globals.css),
+ * so no-JS and reduced-motion users see the title immediately.
  */
 export function TextReveal({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        el.classList.add("is-ready");
+        return;
+      }
+      const split = new SplitText(el, { type: "words", wordsClass: "tr-word", mask: "words" });
+      gsap.set(split.words, { yPercent: 110, opacity: 0, filter: "blur(6px)" });
+      el.classList.add("is-ready");
+      gsap.to(split.words, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.07, delay, clearProps: "filter" });
+      return () => split.revert();
+    },
+    { scope: ref, dependencies: [text, delay] },
+  );
+
   return (
-    <span className={className}>
-      {text.split(" ").map((w, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          <span className="reveal-mask">
-            <span className="reveal-word" style={{ animationDelay: `${delay + i * 0.07}s` }}>
-              {w}
-            </span>
-          </span>
-        </Fragment>
-      ))}
+    <span ref={ref} className={cn("text-reveal", className)}>
+      {text}
     </span>
   );
 }

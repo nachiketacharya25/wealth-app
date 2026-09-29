@@ -154,7 +154,7 @@ export function TransactionDetails({ t, categories, onUpdated }: { t: TxView; ca
             placeholder="Add a note"
           />
         </label>
-        {error && <p className="text-xs text-neg">{error}</p>}
+        {error && <p role="alert" className="t-error-msg text-xs text-neg">{error}</p>}
         {saving && <p className="text-xs text-ink-3">Saving…</p>}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { PortfolioValueChart, PriceAreaChart, preloadCharts } from "@/components
 import { Sparkline } from "@/components/charts/Sparkline";
 import { HoldingsCarousel } from "@/components/investments/HoldingsCarousel";
 import { Card, CardHeader, Delta, DemoBadge, ErrorState, Metric, Notice, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatINR, formatINRCompact, formatPct, formatPrice, formatUnits } from "@/lib/format";
@@ -102,7 +103,7 @@ export function InvestmentsView() {
   for (const p of data.positions) counts[p.assetClass]++;
 
   return (
-    <div>
+    <ScrollReveal>
       {header}
 
       <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-3 xl:grid-cols-6">
@@ -190,7 +191,7 @@ export function InvestmentsView() {
       <Notice className="mt-6">
         Figures are calculated from your holdings and simulated demo prices. They describe your portfolio and are not recommendations to buy, sell or hold any security. {data.market.note}
       </Notice>
-    </div>
+    </ScrollReveal>
   );
 }
 

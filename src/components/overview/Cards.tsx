@@ -25,7 +25,7 @@ export function LiabilityCard({ items, totals }: { items: { id: string; label: s
         gsap.fromTo(el, { width: "0%" }, { width: el.dataset.pct, duration: reduce ? 0 : 0.7, delay: reduce ? 0 : idx * 0.06, ease: "power2.out" });
       });
     },
-    { scope: listRef, dependencies: [items] },
+    { scope: listRef, dependencies: [items.map((i) => `${i.id}:${i.value}`).join("|")] },
   );
 
   return (

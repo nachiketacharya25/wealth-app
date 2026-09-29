@@ -238,7 +238,7 @@ function RevalueDialog({ row, onClose, onSaved }: { row: Row | null; onClose: ()
           <input name="value" type="number" min={0} step="1" required defaultValue={row ? Math.round(row.value / 100) : ""} className="input num" />
         </Field>
         <p className="text-xs text-ink-3">Recorded as today&apos;s valuation. Earlier valuations are kept for history.</p>
-        {err && <p className="text-sm text-neg">{err}</p>}
+        {err && <p role="alert" className="t-error-msg text-sm text-neg">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save value"}</button>

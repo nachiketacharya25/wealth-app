@@ -72,24 +72,25 @@ function OverviewBody({ data, error, onRetry, onAddAsset }: { data: Overview | {
     );
   }
 
-  const d = data as Overview;
+  return <OverviewGrid d={data as Overview} />;
+}
+
+function OverviewGrid({ d }: { d: Overview }) {
   const gridRef = useRef<HTMLDivElement>(null);
 
+  // Runs once on mount, not on each data refresh.
   useGSAP(
     () => {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const items = gsap.utils.toArray<HTMLElement>(".reveal-item", gridRef.current);
-      if (reduce) {
-        gsap.set(items, { opacity: 1, y: 0, filter: "none" });
-        return;
-      }
       gsap.fromTo(
         items,
         { opacity: 0, y: 18, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power2.out", stagger: 0.07, delay: 0.05, clearProps: "filter" },
+        // Clear transform/filter afterwards: either would make each cell a containing block for fixed descendants.
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power2.out", stagger: 0.07, delay: 0.05, clearProps: "transform,filter,opacity" },
       );
     },
-    { scope: gridRef, dependencies: [d.netWorth] },
+    { scope: gridRef },
   );
 
   const cell = (cls: string, node: React.ReactNode, tilt = true) => (

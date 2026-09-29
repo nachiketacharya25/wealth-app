@@ -314,7 +314,7 @@ function AddLiabilityDialog({ open, onClose }: { open: boolean; onClose: () => v
         <Field label={fixed ? "Since" : "Disbursed on"}>
           <input name="startDate" type="date" max={today} defaultValue={today} required className="input" />
         </Field>
-        {err && <p className="text-sm text-neg">{err}</p>}
+        {err && <p role="alert" className="t-error-msg text-sm text-neg">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{busy ? "Adding…" : "Add liability"}</button>

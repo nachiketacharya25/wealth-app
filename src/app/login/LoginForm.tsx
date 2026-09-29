@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { DemoBadge } from "@/components/ui/primitives";
+import { useShake } from "@/lib/use-shake";
 
 const ERRORS: Record<string, string> = {
   invalid: "Email or password is incorrect.",
@@ -17,6 +18,7 @@ function Form({ demoEmail, demoPassword }: { demoEmail: string; demoPassword: st
   const [error, setError] = useState<string | null>(ERRORS[params.get("error") ?? ""] ?? null);
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
+  const password = useShake<HTMLSpanElement>();
 
   // Progressive enhancement: without JS the form posts natively and the server redirects.
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,6 +40,7 @@ function Form({ demoEmail, demoPassword }: { demoEmail: string; demoPassword: st
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
+      password.shake();
     }
   };
 
@@ -59,15 +62,18 @@ function Form({ demoEmail, demoPassword }: { demoEmail: string; demoPassword: st
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs text-ink-2">Password</span>
-            <span className="relative block">
+            <span ref={password.ref} className="t-input relative block">
               <input name="password" type={show ? "text" : "password"} autoComplete="current-password" required className="input h-11 pr-10" autoFocus />
               <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-ink-3 hover:text-ink" aria-label={show ? "Hide password" : "Show password"}>
-                {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                <span className="t-icon-swap" data-state={show ? "b" : "a"}>
+                  <span className="t-icon" data-icon="a"><Eye className="size-4" /></span>
+                  <span className="t-icon" data-icon="b"><EyeOff className="size-4" /></span>
+                </span>
               </button>
             </span>
           </label>
           {error && (
-            <p role="alert" className="rounded-md border border-neg/30 bg-neg-soft px-3 py-2 text-sm text-ink">
+            <p role="alert" className="fade-in-up rounded-md border border-neg/30 bg-neg-soft px-3 py-2 text-sm text-ink">
               {error}
             </p>
           )}

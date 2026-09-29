@@ -8,6 +8,7 @@ import { Card, CardHeader, ErrorState, Notice, PageHeader, Skeleton } from "@/co
 import { send, useApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
+import { useSlidingPill } from "@/lib/use-sliding-pill";
 
 const TABS = [
   { id: "consents", label: "Consents" },
@@ -21,20 +22,22 @@ type Tab = (typeof TABS)[number]["id"];
 
 export function SettingsView() {
   const [tab, setTab] = useState<Tab>("consents");
+  const { barRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>(tab);
   return (
     <div>
       <PageHeader title="Settings" subtitle="Control what Meridian can access, what it stores, and what it does." />
-      <div role="tablist" aria-label="Settings sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <div ref={barRef} role="tablist" aria-label="Settings sections" className="relative mb-5 flex gap-1 overflow-x-auto border-b border-line">
+        <span ref={pillRef} aria-hidden className="t-tabs-pill bottom-0 h-0.5 rounded-full bg-accent" />
         {TABS.map((t) => (
           <button
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
+            data-active={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn("relative whitespace-nowrap px-3 pb-2.5 pt-1 text-[13px] transition-colors", tab === t.id ? "text-ink" : "text-ink-3 hover:text-ink-2")}
           >
             {t.label}
-            {tab === t.id && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />}
           </button>
         ))}
       </div>
@@ -276,7 +279,7 @@ function Categories() {
         <input className="input" placeholder="New category, e.g. Pets" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
         <button className="btn btn-primary shrink-0"><Plus className="size-3.5" /> Add</button>
       </form>
-      {err && <p className="mt-2 text-xs text-neg">{err}</p>}
+      {err && <p role="alert" className="t-error-msg mt-2 text-xs text-neg">{err}</p>}
       <ul className="mt-5 flex flex-wrap gap-2">
         {data.map((c) => (
           <li key={c.id} className={cn("chip", c.userId && "border-accent/40 text-ink")}>
