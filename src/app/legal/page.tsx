@@ -14,7 +14,7 @@ export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, p
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-8">
-      <h2 className="font-display text-[26px] leading-tight tracking-tight text-ink">{title}</h2>
+      <h2 className="font-display text-[34px] leading-none tracking-[-0.015em] text-ink">{title}</h2>
       <div className="mt-4 space-y-4 text-[14px] leading-relaxed text-ink-2">{children}</div>
     </section>
   );

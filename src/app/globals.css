@@ -488,13 +488,16 @@
    *   secondary — row values and body copy
    *   tertiary — labels (.eyebrow), metadata, hints
    */
+  /* Instrument Serif has a single light weight, so page titles lead by size, not boldness:
+     they must stay the largest text on every page, above even the hero figure. */
   .type-title {
     font-family: var(--font-display);
-    font-size: clamp(36px, 3.4vw, 46px);
+    font-size: clamp(52px, 5.3vw, 76px);
     font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.012em;
+    line-height: 0.95;
+    letter-spacing: -0.022em;
     color: var(--color-ink);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 40px rgb(212 175 106 / 0.08);
   }
   .type-subtitle {
     font-size: 14px;
@@ -540,7 +543,7 @@
   @media (max-width: 639px) {
     .type-kpi { font-size: 19px; }
     .type-kpi-lg { font-size: 21px; }
-    .type-title { font-size: 32px; }
+    .type-title { font-size: 48px; }
   }
   .type-value {
     font-size: 17px;
