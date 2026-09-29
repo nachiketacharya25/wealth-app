@@ -29,8 +29,7 @@ export default function NotFound() {
         <Logo />
       </header>
       <main id="main" className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 py-16">
-        {/* A lower optical size keeps Bodoni's hairlines visible at display sizes on a dark background. */}
-        <p aria-hidden className="font-display text-[96px] font-semibold leading-none tracking-tight text-gold-static [font-variation-settings:'opsz'_36] sm:text-[128px]">
+        <p aria-hidden className="font-display text-[96px] font-semibold leading-none tracking-tight text-gold-static sm:text-[128px]">
           404
         </p>
         <h1 className="mt-5 font-display text-[34px] leading-tight tracking-tight">Page not found</h1>
