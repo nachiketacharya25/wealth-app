@@ -1,6 +1,5 @@
 "use client";
 import { AlertTriangle, Link2, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { Modal } from "@/components/ui/Modal";
@@ -185,13 +184,11 @@ function AccountCard({ a, busy, onSync, onRenew, onDisconnect }: { a: AccountVie
   const needsConsent = a.consent && (a.consent.status === "EXPIRED" || a.consent.status === "REVOKED");
   return (
     <Card className={cn("card-hover relative h-full overflow-hidden p-5", a.status === "ERROR" && "border-neg/25")}>
-      <AnimatePresence>
-        {syncing && (
-          <motion.div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div className="h-full w-1/3 bg-accent" animate={{ x: ["-100%", "300%"] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {syncing && (
+        <div className="fade-in absolute inset-x-0 top-0 h-[2px] overflow-hidden">
+          <div className="sync-sweep h-full w-1/3 bg-accent" />
+        </div>
+      )}
       <div className="flex items-start gap-3">
         <Institution name={a.institution} />
         <div className="min-w-0 flex-1">
@@ -210,9 +207,9 @@ function AccountCard({ a, busy, onSync, onRenew, onDisconnect }: { a: AccountVie
       <div className="mt-4 flex items-center justify-between text-xs">
         <span className="flex items-center gap-2">
           <StatusDot status={syncing ? "SYNCING" : a.status} />
-          <motion.span key={syncing ? "SYNCING" : a.status} initial={{ opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} className={cn(a.status === "ERROR" ? "text-neg" : "text-ink-2")}>
+          <span key={syncing ? "SYNCING" : a.status} className={cn("fade-in-up", a.status === "ERROR" ? "text-neg" : "text-ink-2")}>
             {STATUS_LABEL[syncing ? "SYNCING" : a.status]}
-          </motion.span>
+          </span>
         </span>
         <span className="text-ink-3" title={formatDate(a.lastSyncedAt)}>
           Last sync {relativeTime(a.lastSyncedAt)}

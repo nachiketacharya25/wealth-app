@@ -1,8 +1,9 @@
 "use client";
 import { Plus } from "lucide-react";
-import { motion } from "motion/react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { DebtTimelineChart, preloadCharts } from "@/components/charts/lazy";
 import { Legend } from "@/components/charts/Legend";
@@ -48,6 +49,23 @@ interface Payload {
   cards: CardDebt[];
   totals: { debt: number; monthly: number; debtToAsset: number; weightedRate: number; interestRemaining: number };
   timeline: { series: { id: string; label: string }[]; points: { t: string; values: Record<string, number> }[] };
+}
+
+function ProgressBar({ pct, className, style }: { pct: number; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (!ref.current) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.fromTo(ref.current, { width: "0%" }, { width: `${pct}%`, duration: reduce ? 0 : 0.8, ease: "power2.out" });
+    },
+    { scope: ref, dependencies: [pct] },
+  );
+  return (
+    <div className="h-1.5 rounded-full bg-surface-3">
+      <div ref={ref} className={className ?? "h-full rounded-full bg-ink-2"} style={style} />
+    </div>
+  );
 }
 
 function tenure(months: number) {
@@ -141,9 +159,8 @@ function Inner() {
                 <span>{formatPct(l.repaidPct, { dp: 0 })} repaid</span>
                 {l.payoffDate && <span>Ends {formatDate(l.payoffDate)}</span>}
               </div>
-              <div className="h-1.5 rounded-full bg-surface-3">
-                <motion.div className="h-full rounded-full bg-ink-2" initial={{ width: 0 }} animate={{ width: `${l.repaidPct * 100}%` }} transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }} />
-              </div>
+              <ProgressBar pct={l.repaidPct * 100} />
+
             </div>
             <dl className="mt-4 grid grid-cols-3 gap-3 text-[12.5px]">
               <div>
@@ -195,9 +212,11 @@ function Inner() {
                   <span>{formatPct(c.utilization, { dp: 0 })} of {formatINRCompact(c.limit)}</span>
                   <span>{formatINRCompact(Math.max(0, c.limit - c.outstanding))} available</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-surface-3">
-                  <motion.div className="h-full rounded-full" style={{ background: c.utilization >= 0.3 ? "#e0b050" : "linear-gradient(90deg,#8c6a2f,#f0d9a4)" }} initial={{ width: 0 }} animate={{ width: `${Math.min(100, c.utilization * 100)}%` }} transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }} />
-                </div>
+                <ProgressBar
+                  pct={Math.min(100, c.utilization * 100)}
+                  className="h-full rounded-full"
+                  style={{ background: c.utilization >= 0.3 ? "#e0b050" : "linear-gradient(90deg,#8c6a2f,#f0d9a4)" }}
+                />
                 <div className="mt-3 rounded-md border border-line bg-canvas/60 px-3 py-2 text-xs">
                   <div className="flex justify-between">
                     <span className="text-ink-3">Due {formatDateShort(c.nextPayment.date)}</span>
