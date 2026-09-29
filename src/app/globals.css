@@ -104,6 +104,138 @@
 }
 
 @layer components {
+  /* transitions.dev "card hover tilt" recipe — see src/components/ui/Tilt.tsx. */
+  .t-tilt {
+    touch-action: none;
+  }
+  .t-tilt-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    transform: perspective(1000px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .t-tilt-card.is-tilting {
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .t-tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    background:
+      radial-gradient(circle 95px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgb(255 255 255 / 0.48), rgb(255 255 255 / 0.06) 52%, rgb(255 255 255 / 0) 84%),
+      radial-gradient(circle 200px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 58%, rgb(255 255 255 / 0) 78%),
+      radial-gradient(circle 360px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 88%);
+    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .t-tilt.is-hover .t-tilt-glare {
+    opacity: 0.32;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-tilt-card {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* transitions.dev "modal open/close" recipe — see src/components/ui/Modal.tsx. */
+  .t-modal-overlay {
+    opacity: 0;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .t-modal-overlay.is-open {
+    opacity: 1;
+  }
+  .t-modal {
+    transform-origin: center;
+    transform: scale(0.96) translateY(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+  .t-modal.is-open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .t-modal.is-closing {
+    transform: scale(0.96) translateY(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Same open/close timing, adapted to slide in from the right for drawer-style panels. */
+  .t-drawer-right {
+    transform: translateX(40px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+  .t-drawer-right.is-open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .t-drawer-right.is-closing {
+    transform: translateX(40px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-modal-overlay,
+    .t-modal,
+    .t-drawer-right {
+      transition: none !important;
+    }
+  }
+
+  /* transitions.dev "menu dropdown" recipe — see src/components/ui/Popover.tsx. */
+  .t-dropdown {
+    transform-origin: top right;
+    transform: scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+  .t-dropdown[data-origin="top-left"] {
+    transform-origin: top left;
+  }
+  .t-dropdown.is-open {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .t-dropdown.is-closing {
+    transform: scale(0.99);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-dropdown {
+      transition: none !important;
+    }
+  }
+
   /* Ambient backdrop: two slow-drifting glows (champagne + deep sapphire). GPU transforms only. */
   .ambient {
     position: fixed;

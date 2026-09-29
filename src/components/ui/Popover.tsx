@@ -1,7 +1,7 @@
 "use client";
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useMountedTransition } from "@/lib/use-mounted-transition";
 
 /** Minimal accessible popover: click/Enter to toggle, Escape or outside click to close. */
 export function Popover({
@@ -20,6 +20,8 @@ export function Popover({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
+  const { mounted, phase } = useMountedTransition(open, 150);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -31,29 +33,28 @@ export function Popover({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
   return (
     <div ref={ref} className="relative">
       {trigger({ open, toggle: () => setOpen((o) => !o), id })}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={id}
-            role="dialog"
-            aria-label={label}
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
-            className={cn(
-              "card absolute top-full z-50 mt-2 origin-top-right overflow-hidden bg-surface-2 shadow-2xl",
-              align === "end" ? "right-0" : "left-0",
-              className,
-            )}
-          >
-            {children(() => setOpen(false))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mounted && (
+        <div
+          id={id}
+          role="dialog"
+          aria-label={label}
+          data-origin={align === "end" ? "top-right" : "top-left"}
+          className={cn(
+            "t-dropdown",
+            phase === "open" && "is-open",
+            phase === "closing" && "is-closing",
+            "card absolute top-full z-50 mt-2 overflow-hidden bg-surface-2 shadow-2xl",
+            align === "end" ? "right-0" : "left-0",
+            className,
+          )}
+        >
+          {children(() => setOpen(false))}
+        </div>
+      )}
     </div>
   );
 }

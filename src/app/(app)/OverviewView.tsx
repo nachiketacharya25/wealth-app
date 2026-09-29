@@ -1,9 +1,10 @@
 "use client";
 import { Plus, Link2 } from "lucide-react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { useEffect } from "react";
-import { Tilt, stagger } from "@/components/ui/Tilt";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
+import { Tilt } from "@/components/ui/Tilt";
 import type { Flow } from "@/components/charts/CashFlowChart";
 import type { AllocationItem } from "@/components/charts/AllocationBar";
 import { preloadCharts } from "@/components/charts/lazy";
@@ -72,13 +73,32 @@ function OverviewBody({ data, error, onRetry, onAddAsset }: { data: Overview | {
   }
 
   const d = data as Overview;
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const items = gsap.utils.toArray<HTMLElement>(".reveal-item", gridRef.current);
+      if (reduce) {
+        gsap.set(items, { opacity: 1, y: 0, filter: "none" });
+        return;
+      }
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 18, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power2.out", stagger: 0.07, delay: 0.05, clearProps: "filter" },
+      );
+    },
+    { scope: gridRef, dependencies: [d.netWorth] },
+  );
+
   const cell = (cls: string, node: React.ReactNode, tilt = true) => (
-    <motion.div variants={stagger.item} className={cls}>
+    <div className={`reveal-item ${cls}`}>
       {tilt ? <Tilt max={2.5}>{node}</Tilt> : node}
-    </motion.div>
+    </div>
   );
   return (
-    <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid grid-cols-12 gap-4 lg:gap-5">
+    <div ref={gridRef} className="grid grid-cols-12 gap-4 lg:gap-5">
       {cell(
         "col-span-12",
         <NetWorthHero netWorth={d.netWorth} assets={d.assets} liabilities={d.liabilities} change={d.change} debtToAsset={d.liabilityTotals.debtToAsset} marketOpen={d.market.state === "OPEN"} />,
@@ -95,7 +115,7 @@ function OverviewBody({ data, error, onRetry, onAddAsset }: { data: Overview | {
       {cell("order-3 col-span-12 lg:order-none lg:col-span-5", <CashFlowCard flows={d.cashflow} savingsRate={d.savingsRate} />)}
       {cell("order-2 col-span-12 lg:order-none lg:col-span-7", <RecentTransactionsCard items={d.recent} />)}
       {cell("order-6 col-span-12 lg:order-none lg:col-span-5", <InsightsCard items={d.insights} />)}
-    </motion.div>
+    </div>
   );
 }
 
