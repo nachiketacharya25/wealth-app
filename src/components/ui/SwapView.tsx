@@ -1,38 +1,33 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
  * Crossfades between keyed children in place, following the transitions.dev
  * "text states swap" recipe: old content exits up + blurs, then new content
- * enters from below. Works for any content, not just text.
+ * enters from below. Children stay live; only the outgoing view is a snapshot.
  */
 export function SwapView({ swapKey, children, className, durationMs = 200 }: { swapKey: string; children: React.ReactNode; className?: string; durationMs?: number }) {
-  const [renderedKey, setRenderedKey] = useState(swapKey);
-  const [renderedChildren, setRenderedChildren] = useState(children);
+  const [shownKey, setShownKey] = useState(swapKey);
   const [phase, setPhase] = useState<"idle" | "exit" | "enter-start">("idle");
   const ref = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
+  const outgoing = useRef<React.ReactNode>(children);
+  const exiting = shownKey !== swapKey;
+
+  // Remember the last children committed under the current key, to show while it fades out.
+  useLayoutEffect(() => {
+    if (!exiting) outgoing.current = children;
+  });
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (swapKey === renderedKey) {
-      setRenderedChildren(children);
-      return;
-    }
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setRenderedKey(swapKey);
-      setRenderedChildren(children);
+    if (shownKey === swapKey) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShownKey(swapKey);
       return;
     }
     setPhase("exit");
     const t = setTimeout(() => {
-      setRenderedKey(swapKey);
-      setRenderedChildren(children);
+      setShownKey(swapKey);
       setPhase("enter-start");
       requestAnimationFrame(() => {
         void ref.current?.offsetHeight;
@@ -40,16 +35,11 @@ export function SwapView({ swapKey, children, className, durationMs = 200 }: { s
       });
     }, durationMs);
     return () => clearTimeout(t);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: children intentionally excluded to avoid re-trigger on every render
-  }, [swapKey, durationMs]);
+  }, [swapKey, shownKey, durationMs]);
 
   return (
-    <div
-      ref={ref}
-      className={cn("t-text-swap", phase === "exit" && "is-exit", phase === "enter-start" && "is-enter-start", className)}
-      data-swap-key={renderedKey}
-    >
-      {renderedChildren}
+    <div ref={ref} className={cn("t-text-swap", phase === "exit" && "is-exit", phase === "enter-start" && "is-enter-start", className)}>
+      {exiting ? outgoing.current : children}
     </div>
   );
 }
