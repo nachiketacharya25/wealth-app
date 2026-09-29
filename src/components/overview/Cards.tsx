@@ -1,7 +1,9 @@
 "use client";
 import { AlertTriangle, ArrowUpRight, Flag, Info } from "lucide-react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useRef } from "react";
 import type { Flow } from "@/components/charts/CashFlowChart";
 import { CashFlowChart } from "@/components/charts/lazy";
 import { Legend } from "@/components/charts/Legend";
@@ -13,6 +15,19 @@ import { CHART } from "@/lib/palette";
 
 export function LiabilityCard({ items, totals }: { items: { id: string; label: string; value: number; monthly: number; kind: string }[]; totals: { debt: number; monthly: number; debtToAsset: number; weightedRate: number } }) {
   const max = Math.max(...items.map((i) => i.value), 1);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useGSAP(
+    () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bars = gsap.utils.toArray<HTMLElement>(".liability-bar", listRef.current);
+      bars.forEach((el, idx) => {
+        gsap.fromTo(el, { width: "0%" }, { width: el.dataset.pct, duration: reduce ? 0 : 0.7, delay: reduce ? 0 : idx * 0.06, ease: "power2.out" });
+      });
+    },
+    { scope: listRef, dependencies: [items] },
+  );
+
   return (
     <Card className="flex h-full flex-col">
       <CardHeader title="Liabilities" subtitle={`${formatINR(totals.debt)} outstanding`} action={<TextLink href="/liabilities">Details</TextLink>} />
@@ -21,21 +36,15 @@ export function LiabilityCard({ items, totals }: { items: { id: string; label: s
         <Metric label="Avg. rate" value={<span className="num text-[16px]">{formatPct(totals.weightedRate, { dp: 2 })}</span>} />
         <Metric label="Debt / assets" value={<span className="num text-[16px]">{formatPct(totals.debtToAsset, { dp: 1 })}</span>} />
       </div>
-      <ul className="mt-4 flex-1 space-y-3 px-5 pb-5">
-        {items.map((i, idx) => (
+      <ul ref={listRef} className="mt-4 flex-1 space-y-3 px-5 pb-5">
+        {items.map((i) => (
           <li key={i.id}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px]">
               <span className="truncate text-ink-2">{i.label}</span>
               <span className="num text-ink">{formatINR(i.value)}</span>
             </div>
             <div className="h-1.5 rounded-full bg-surface-3">
-              <motion.div
-                className="h-full rounded-full"
-                style={{ background: CHART.liabilities }}
-                initial={{ width: 0 }}
-                animate={{ width: `${(i.value / max) * 100}%` }}
-                transition={{ duration: 0.7, delay: idx * 0.06, ease: [0.2, 0.8, 0.2, 1] }}
-              />
+              <div className="liability-bar h-full rounded-full" style={{ background: CHART.liabilities }} data-pct={`${(i.value / max) * 100}%`} />
             </div>
           </li>
         ))}

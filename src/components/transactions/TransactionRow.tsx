@@ -1,6 +1,5 @@
 "use client";
 import { Banknote, CreditCard, Landmark, Repeat, Smartphone, TrendingUp } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { send } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -164,8 +163,8 @@ export function TransactionDetails({ t, categories, onUpdated }: { t: TxView; ca
 
 export function ExpandableRow({ t, categories, open, onToggle, onUpdated, style, highlight }: { t: TxView; categories: { id: string; name: string }[]; open: boolean; onToggle: () => void; onUpdated: (t: TxView) => void; style?: React.CSSProperties; highlight?: boolean }) {
   return (
-    <div style={style} className={cn("border-b border-line", open && "bg-surface-2/60", highlight && "bg-accent-soft")}>
-      <button onClick={onToggle} aria-expanded={open} className="grid w-full grid-cols-[32px_1fr_auto] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 md:grid-cols-[32px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px] md:gap-4">
+    <div data-open={open} style={style} className={cn("t-acc border-b border-line", open && "bg-surface-2/60", highlight && "bg-accent-soft")}>
+      <button onClick={onToggle} aria-expanded={open} className="t-acc-head grid w-full grid-cols-[32px_1fr_auto] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 md:grid-cols-[32px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px] md:gap-4">
         <MerchantAvatar name={t.merchant} method={t.method} />
         <span className="min-w-0">
           <span className="flex items-center gap-2 truncate text-[13px] text-ink">
@@ -185,13 +184,11 @@ export function ExpandableRow({ t, categories, open, onToggle, onUpdated, style,
         </span>
         <Amount t={t} className="text-right text-[13px]" />
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }} className="overflow-hidden">
-            <TransactionDetails t={t} categories={categories} onUpdated={onUpdated} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="t-acc-panel">
+        <div className="t-acc-panel-inner">
+          <TransactionDetails t={t} categories={categories} onUpdated={onUpdated} />
+        </div>
+      </div>
     </div>
   );
 }
