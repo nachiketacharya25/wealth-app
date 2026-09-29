@@ -1,7 +1,8 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Delta } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,9 @@ export function HoldingsCarousel<T extends CarouselHolding>({ items, sparks, onS
   const [interacted, setInteracted] = useState(false);
   const reduced = useReducedMotion();
   const n = items.length;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const drag = useRef<{ startX: number; active: boolean } | null>(null);
 
   const go = (i: number) => {
     const next = (i + n) % n;
@@ -45,6 +49,33 @@ export function HoldingsCarousel<T extends CarouselHolding>({ items, sparks, onS
     return () => clearInterval(t);
   }, [reduced, interacted, n]);
 
+  useGSAP(
+    () => {
+      items.forEach((h, i) => {
+        const el = cardRefs.current[h.symbol];
+        if (!el) return;
+        let off = i - index;
+        if (off > n / 2) off -= n;
+        if (off < -n / 2) off += n;
+        const abs = Math.abs(off);
+        const hidden = abs > 3;
+        gsap.to(el, {
+          x: off * 175,
+          z: -abs * 140,
+          rotateY: off === 0 ? 0 : off > 0 ? -38 : 38,
+          scale: off === 0 ? 1.06 : 0.9,
+          opacity: hidden ? 0 : 1 - abs * 0.22,
+          zIndex: 10 - abs,
+          pointerEvents: hidden ? "none" : "auto",
+          duration: reduced ? 0 : 0.6,
+          ease: "elastic.out(1, 0.75)",
+          overwrite: "auto",
+        });
+      });
+    },
+    { dependencies: [index, n, reduced], scope: trackRef },
+  );
+
   return (
     <div
       className="relative select-none outline-none"
@@ -58,40 +89,38 @@ export function HoldingsCarousel<T extends CarouselHolding>({ items, sparks, onS
       }}
       onMouseEnter={() => setInteracted(true)}
     >
-      <motion.div
+      <div
+        ref={trackRef}
         className="relative mx-auto h-[250px] w-full cursor-grab touch-pan-y active:cursor-grabbing"
         style={{ perspective: 1200 }}
-        onPanEnd={(_, info) => {
-          if (info.offset.x < -40) go(index + 1);
-          else if (info.offset.x > 40) go(index - 1);
+        onPointerDown={(e) => {
+          drag.current = { startX: e.clientX, active: true };
+        }}
+        onPointerUp={(e) => {
+          if (!drag.current?.active) return;
+          const dx = e.clientX - drag.current.startX;
+          drag.current = null;
+          if (dx < -40) go(index + 1);
+          else if (dx > 40) go(index - 1);
         }}
       >
         {items.map((h, i) => {
-          let off = i - index;
-          if (off > n / 2) off -= n;
-          if (off < -n / 2) off += n;
+          const off = ((i - index + n + Math.round(n / 2)) % n) - Math.round(n / 2);
           const abs = Math.abs(off);
-          const hidden = abs > 3;
           const color = SERIES[CLASS_SLOT[h.assetClass]];
           return (
-            <motion.button
+            <button
               key={h.symbol}
+              ref={(el) => {
+                cardRefs.current[h.symbol] = el;
+              }}
               type="button"
               onClick={() => (off === 0 ? onSelect(h) : go(i))}
               aria-label={`${h.name}, ${formatINRCompact(h.value)}`}
               aria-current={off === 0}
               tabIndex={off === 0 ? 0 : -1}
               className="absolute left-1/2 top-1/2 -ml-[115px] -mt-[118px] w-[230px] text-left"
-              style={{ zIndex: 10 - abs, transformStyle: "preserve-3d", pointerEvents: hidden ? "none" : "auto" }}
-              initial={false}
-              animate={{
-                x: off * 175,
-                z: -abs * 140,
-                rotateY: off === 0 ? 0 : off > 0 ? -38 : 38,
-                scale: off === 0 ? 1.06 : 0.9,
-                opacity: hidden ? 0 : 1 - abs * 0.22,
-              }}
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 24 }}
+              style={{ transformStyle: "preserve-3d" }}
             >
               <div
                 className={cn(
@@ -115,10 +144,10 @@ export function HoldingsCarousel<T extends CarouselHolding>({ items, sparks, onS
                 <Sparkline values={sparks[h.symbol] ?? []} width={198} height={46} className="mt-3" highlight={off === 0} />
                 <div className="mt-2 text-[11px] text-ink-3">{formatPct(h.weight, { dp: 1 })} of portfolio</div>
               </div>
-            </motion.button>
+            </button>
           );
         })}
-      </motion.div>
+      </div>
       <div className="mt-2 flex items-center justify-center gap-3">
         <button className="btn btn-ghost size-8 justify-center p-0" onClick={() => go(index - 1)} aria-label="Previous holding">
           <ChevronLeft className="size-4" />

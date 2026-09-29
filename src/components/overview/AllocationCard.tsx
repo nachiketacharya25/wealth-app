@@ -1,11 +1,11 @@
 "use client";
 import { Box, Rows3 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { AllocationBar, type AllocationItem } from "@/components/charts/AllocationBar";
 import type { GraphInput } from "@/components/three/WealthGraph3D";
 import { Card, CardHeader, Segmented, Skeleton } from "@/components/ui/primitives";
+import { SwapView } from "@/components/ui/SwapView";
 import { useApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatINR, formatINRCompact, formatPct } from "@/lib/format";
@@ -78,51 +78,47 @@ export function AllocationCard({ items, total, netWorth, liabilities }: { items:
         }
       />
       <div className="flex-1 px-5 pb-5 pt-4">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={view} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={{ opacity: 0, y: -6, filter: "blur(4px)" }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
-            {view === "ring" && (
-              <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr]">
-                <div className="relative h-[280px]">
-                  <AllocationRing3D items={items} active={active} onHover={setActive} reducedMotion={!!reduced} />
-                  <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                    <AnimatePresence mode="wait">
-                      <motion.div key={focus?.id ?? "total"} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.18 }} className="text-center">
-                        <div className="eyebrow">{focus ? focus.label : "Total assets"}</div>
-                        <div className="num mt-1 text-[20px] font-semibold text-gold-static">{formatINRCompact(focus ? focus.value : total)}</div>
-                        {focus && <div className="num text-xs text-ink-3">{formatPct(focus.weight, { dp: 1 })}</div>}
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                </div>
-                {legend}
-              </div>
-            )}
-            {view === "bar" && (
-              <>
-                <AllocationBar items={items} active={active} onHover={setActive} />
-                <div className="mt-4">{legend}</div>
-              </>
-            )}
-            {view === "graph" && (
-              <div className="relative h-[320px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(circle_at_50%_40%,#15171c,#060709_70%)]">
-                {graph ? <WealthGraph3D input={graph} highlight={active} onHighlight={setActive} reducedMotion={!!reduced} /> : <Skeleton className="h-full w-full" />}
-                <ul className="absolute right-3 top-3 space-y-1 rounded-md border border-line bg-canvas/70 px-2.5 py-2 text-[10.5px] backdrop-blur" onMouseLeave={() => setActive(null)}>
-                  {sorted.map((i) => (
-                    <li key={i.id} onMouseEnter={() => setActive(i.id)} className={cn("flex cursor-default items-center gap-1.5 transition-opacity", active && active !== i.id && "opacity-40")}>
-                      <span className="size-2 rounded-full" style={{ background: SERIES[i.slot] }} aria-hidden />
-                      <span className="text-ink-2">{i.label}</span>
-                      <span className="num ml-auto pl-2 text-ink-3">{formatPct(i.weight, { dp: 0 })}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-3 text-[10.5px] text-ink-3">
-                  <span className="flex items-center gap-1"><Box className="size-3" /> Drag to rotate · scroll to zoom</span>
-                  <span className="flex items-center gap-1"><Rows3 className="size-3" /> Wireframe = liabilities</span>
+        <SwapView swapKey={view} durationMs={220}>
+          {view === "ring" && (
+            <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr]">
+              <div className="relative h-[280px]">
+                <AllocationRing3D items={items} active={active} onHover={setActive} reducedMotion={!!reduced} />
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <SwapView swapKey={focus?.id ?? "total"} durationMs={150} className="text-center">
+                    <div className="eyebrow">{focus ? focus.label : "Total assets"}</div>
+                    <div className="num mt-1 text-[20px] font-semibold text-gold-static">{formatINRCompact(focus ? focus.value : total)}</div>
+                    {focus && <div className="num text-xs text-ink-3">{formatPct(focus.weight, { dp: 1 })}</div>}
+                  </SwapView>
                 </div>
               </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+              {legend}
+            </div>
+          )}
+          {view === "bar" && (
+            <>
+              <AllocationBar items={items} active={active} onHover={setActive} />
+              <div className="mt-4">{legend}</div>
+            </>
+          )}
+          {view === "graph" && (
+            <div className="relative h-[320px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(circle_at_50%_40%,#15171c,#060709_70%)]">
+              {graph ? <WealthGraph3D input={graph} highlight={active} onHighlight={setActive} reducedMotion={!!reduced} /> : <Skeleton className="h-full w-full" />}
+              <ul className="absolute right-3 top-3 space-y-1 rounded-md border border-line bg-canvas/70 px-2.5 py-2 text-[10.5px] backdrop-blur" onMouseLeave={() => setActive(null)}>
+                {sorted.map((i) => (
+                  <li key={i.id} onMouseEnter={() => setActive(i.id)} className={cn("flex cursor-default items-center gap-1.5 transition-opacity", active && active !== i.id && "opacity-40")}>
+                    <span className="size-2 rounded-full" style={{ background: SERIES[i.slot] }} aria-hidden />
+                    <span className="text-ink-2">{i.label}</span>
+                    <span className="num ml-auto pl-2 text-ink-3">{formatPct(i.weight, { dp: 0 })}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-3 text-[10.5px] text-ink-3">
+                <span className="flex items-center gap-1"><Box className="size-3" /> Drag to rotate · scroll to zoom</span>
+                <span className="flex items-center gap-1"><Rows3 className="size-3" /> Wireframe = liabilities</span>
+              </div>
+            </div>
+          )}
+        </SwapView>
       </div>
     </Card>
   );
