@@ -1,10 +1,12 @@
 "use client";
-import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { cn } from "@/lib/cn";
+import { useMountedTransition } from "@/lib/use-mounted-transition";
 import { Header } from "./Header";
 import { NAV } from "./nav";
 import { ShellContext } from "./ShellContext";
@@ -86,6 +88,21 @@ export function AppShell({ user, children }: { user: { name: string; email: stri
   const openAssistant = useCallback((q?: string) => setAssistant({ open: true, q }), []);
   const api = useMemo(() => ({ openPalette: () => setPalette(true), openAssistant, openAddAsset: () => setAddAsset(true) }), [openAssistant]);
 
+  const { mounted: navMounted, phase: navPhase } = useMountedTransition(mobileNav, 220);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (!pageRef.current) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.fromTo(
+        pageRef.current,
+        { opacity: 0, y: 10, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: reduce ? 0 : 0.45, ease: "power2.out", clearProps: "filter" },
+      );
+    },
+    { dependencies: [pathname] },
+  );
+
   return (
     <ShellContext.Provider value={api}>
       <SmoothScroll />
@@ -96,38 +113,35 @@ export function AppShell({ user, children }: { user: { name: string; email: stri
         <div className="ambient" />
       </div>
       <div className="relative z-10 flex min-h-dvh">
-        <motion.aside
-          animate={{ width: collapsed ? 68 : 232 }}
-          transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+        <aside
+          style={{ width: collapsed ? 68 : 232, transition: "width 250ms cubic-bezier(0.2, 0.8, 0.2, 1)" }}
           className="sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-line bg-canvas/60 backdrop-blur-xl lg:block"
         >
           <Sidebar collapsed={collapsed} onToggle={toggle} />
-        </motion.aside>
+        </aside>
 
-        <AnimatePresence>
-          {mobileNav && (
-            <div className="fixed inset-0 z-50 lg:hidden">
-              <motion.div className="absolute inset-0 bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileNav(false)} />
-              <motion.aside
-                initial={{ x: -260 }}
-                animate={{ x: 0 }}
-                exit={{ x: -260 }}
-                transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-                className="absolute inset-y-0 left-0 w-[248px] border-r border-line bg-canvas"
-              >
-                <Sidebar collapsed={false} onNavigate={() => setMobileNav(false)} />
-              </motion.aside>
-            </div>
-          )}
-        </AnimatePresence>
+        {navMounted && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <div className={cn("t-modal-overlay absolute inset-0 bg-black/60", navPhase === "open" && "is-open")} onClick={() => setMobileNav(false)} />
+            <aside
+              className={cn(
+                "t-drawer-left",
+                navPhase === "open" && "is-open",
+                navPhase === "closing" && "is-closing",
+                "absolute inset-y-0 left-0 w-[248px] border-r border-line bg-canvas",
+              )}
+            >
+              <Sidebar collapsed={false} onNavigate={() => setMobileNav(false)} />
+            </aside>
+          </div>
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Header user={user} onMenu={() => setMobileNav(true)} />
           <main id="main" className={cn("mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 pt-6 md:px-8")}>
-            {/* Ends on `filter: none`: a lingering blur(0px) would trap position:fixed descendants inside this box. */}
-            <motion.div key={pathname} initial={{ opacity: 0, y: 10, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
+            <div key={pathname} ref={pageRef}>
               {children}
-            </motion.div>
+            </div>
           </main>
         </div>
       </div>

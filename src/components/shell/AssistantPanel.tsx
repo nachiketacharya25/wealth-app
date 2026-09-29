@@ -1,6 +1,5 @@
 "use client";
 import { ArrowUp, ShieldCheck } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { send } from "@/lib/api";
@@ -75,21 +74,19 @@ export function AssistantPanel({ open, onClose, initialQuestion }: { open: boole
             </div>
           </div>
         )}
-        <AnimatePresence initial={false}>
-          {thread.map((m, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="space-y-3">
-              <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-surface-3 px-3 py-2 text-[13px]">{m.q}</div>
-              {!m.a && !m.error && (
-                <div className="space-y-2">
-                  <div className="skeleton h-3 w-4/5" />
-                  <div className="skeleton h-3 w-3/5" />
-                </div>
-              )}
-              {m.error && <p className="text-sm text-neg">{m.error}</p>}
-              {m.a && <AnswerCard a={m.a} onNavigate={onClose} />}
-            </motion.div>
-          ))}
-        </AnimatePresence>
+        {thread.map((m, i) => (
+          <div key={i} className="fade-in-up space-y-3">
+            <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-surface-3 px-3 py-2 text-[13px]">{m.q}</div>
+            {!m.a && !m.error && (
+              <div className="space-y-2">
+                <div className="skeleton h-3 w-4/5" />
+                <div className="skeleton h-3 w-3/5" />
+              </div>
+            )}
+            {m.error && <p className="text-sm text-neg">{m.error}</p>}
+            {m.a && <AnswerCard a={m.a} onNavigate={onClose} />}
+          </div>
+        ))}
       </div>
       <form
         onSubmit={(e) => {

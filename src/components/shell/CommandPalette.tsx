@@ -1,12 +1,13 @@
 "use client";
 import { Command } from "cmdk";
 import { ArrowRight, Download, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
+import { cn } from "@/lib/cn";
 import { fetcher, send } from "@/lib/api";
 import { formatDateShort, formatINR } from "@/lib/format";
+import { useMountedTransition } from "@/lib/use-mounted-transition";
 import { NAV } from "./nav";
 
 interface TxHit {
@@ -64,17 +65,20 @@ export function CommandPalette({ open, onClose, onAsk, onAddAsset }: { open: boo
     { id: "export", label: "Export my data (JSON)", icon: Download, run: () => { onClose(); window.location.href = "/api/v1/privacy/export"; } },
   ];
 
+  const { mounted, phase } = useMountedTransition(open, 150);
+
   return (
-    <AnimatePresence>
-      {open && (
+    <>
+      {mounted && (
         <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[14vh]">
-          <motion.div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.985 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
-            className="card relative w-full max-w-[620px] overflow-hidden bg-surface shadow-2xl"
+          <div className={cn("t-modal-overlay absolute inset-0 bg-black/60 backdrop-blur-[2px]", phase === "open" && "is-open")} onClick={onClose} />
+          <div
+            className={cn(
+              "t-modal",
+              phase === "open" && "is-open",
+              phase === "closing" && "is-closing",
+              "card relative w-full max-w-[620px] overflow-hidden bg-surface shadow-2xl",
+            )}
           >
             <Command label="Command menu" loop shouldFilter={true} onKeyDown={(e) => e.key === "Escape" && onClose()}>
               <div className="flex items-center gap-3 border-b border-line px-4">
@@ -141,10 +145,10 @@ export function CommandPalette({ open, onClose, onAsk, onAddAsset }: { open: boo
                 </Command.Group>
               </Command.List>
             </Command>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }
 

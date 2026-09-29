@@ -1,15 +1,36 @@
 "use client";
 import { ChevronsLeft, Scale } from "lucide-react";
-import { motion } from "motion/react";
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { NAV } from "./nav";
 
+if (typeof window !== "undefined") gsap.registerPlugin(Flip);
+
 export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void }) {
   const path = usePathname();
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const navRef = useRef<HTMLUListElement>(null);
+  const active = NAV.find((item) => isActive(item.href));
+
+  useGSAP(
+    () => {
+      const pill = navRef.current?.querySelector<HTMLElement>(".nav-active-pill");
+      if (!pill) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const state = Flip.getState(pill);
+      // Pill is re-parented into the active <li> below on every render; animate from its
+      // previous FLIP state to the new position instead of snapping.
+      if (!reduce) Flip.from(state, { duration: 0.4, ease: "power3.out", absolute: true });
+    },
+    { dependencies: [active?.href], scope: navRef },
+  );
+
   return (
     <nav aria-label="Primary" className="flex h-full flex-col gap-1 px-3 py-4">
       <div className="mb-5 flex h-8 items-center justify-between">
@@ -20,33 +41,29 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolea
           </button>
         )}
       </div>
-      <ul className="flex flex-col gap-0.5">
+      <ul ref={navRef} className="flex flex-col gap-0.5">
         {NAV.map((item) => {
-          const active = isActive(item.href);
+          const isItemActive = isActive(item.href);
           const Icon = item.icon;
           return (
-            <li key={item.href}>
+            <li key={item.href} className="relative">
               <Link
                 href={item.href}
                 onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
+                aria-current={isItemActive ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
                 className={cn(
                   "relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-                  active ? "text-accent-bright" : "text-ink-3 hover:text-ink-2",
+                  isItemActive ? "text-accent-bright" : "text-ink-3 hover:text-ink-2",
                   collapsed && "justify-center px-0",
                 )}
               >
-                {active && (
-                  <motion.span
-                    layoutId="nav-active"
-                    className="absolute inset-0 rounded-md border border-accent/20 bg-[linear-gradient(90deg,rgba(212,175,106,0.16),rgba(212,175,106,0.02))] shadow-[0_0_24px_-8px_rgba(212,175,106,0.45)]"
-                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                  >
+                {isItemActive && (
+                  <span className="nav-active-pill absolute inset-0 rounded-md border border-accent/20 bg-[linear-gradient(90deg,rgba(212,175,106,0.16),rgba(212,175,106,0.02))] shadow-[0_0_24px_-8px_rgba(212,175,106,0.45)]">
                     <span className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-gradient-to-b from-accent-bright to-accent-deep" />
-                  </motion.span>
+                  </span>
                 )}
-                <Icon className={cn("relative size-4 shrink-0", active && "text-accent")} aria-hidden />
+                <Icon className={cn("relative size-4 shrink-0", isItemActive && "text-accent")} aria-hidden />
                 {!collapsed && <span className="relative">{item.label}</span>}
               </Link>
             </li>
