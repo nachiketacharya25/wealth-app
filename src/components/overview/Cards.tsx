@@ -32,16 +32,16 @@ export function LiabilityCard({ items, totals }: { items: { id: string; label: s
     <Card className="flex h-full flex-col">
       <CardHeader title="Liabilities" subtitle={`${formatINR(totals.debt)} outstanding`} action={<TextLink href="/liabilities">Details</TextLink>} />
       <div className="grid grid-cols-3 gap-4 px-5 pt-4">
-        <Metric label="Monthly EMIs" value={<span className="num text-[16px]">{formatINRCompact(totals.monthly)}</span>} />
-        <Metric label="Avg. rate" value={<span className="num text-[16px]">{formatPct(totals.weightedRate, { dp: 2 })}</span>} />
-        <Metric label="Debt / assets" value={<span className="num text-[16px]">{formatPct(totals.debtToAsset, { dp: 1 })}</span>} />
+        <Metric size="sm" label="Monthly EMIs" value={<span className="num">{formatINRCompact(totals.monthly)}</span>} />
+        <Metric size="sm" label="Avg. rate" value={<span className="num">{formatPct(totals.weightedRate, { dp: 2 })}</span>} />
+        <Metric size="sm" label="Debt / assets" value={<span className="num">{formatPct(totals.debtToAsset, { dp: 1 })}</span>} />
       </div>
       <ul ref={listRef} className="mt-4 flex-1 space-y-3 px-5 pb-5">
         {items.map((i) => (
           <li key={i.id}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px]">
               <span className="truncate text-ink-2">{i.label}</span>
-              <span className="num text-ink">{formatINR(i.value)}</span>
+              <span className="num font-semibold text-ink">{formatINR(i.value)}</span>
             </div>
             <div className="h-1.5 rounded-full bg-surface-3">
               <div className="liability-bar h-full rounded-full" style={{ background: CHART.liabilities }} data-pct={`${(i.value / max) * 100}%`} />
@@ -57,28 +57,28 @@ export function PortfolioCard({ p }: { p: { value: number; invested: number; pnl
   return (
     <Card className="flex h-full flex-col">
       <CardHeader title="Portfolio performance" subtitle="Stocks, ETFs & mutual funds" action={<TextLink href="/investments">Holdings</TextLink>} />
-      <div className="grid grid-cols-2 gap-5 px-5 pt-4 sm:grid-cols-4">
-        <Metric label="Current value" value={<span className="num">{formatINRCompact(p.value)}</span>} />
+      <div className="grid grid-cols-2 gap-5 px-5 pt-4 sm:grid-cols-4 lg:grid-cols-2">
+        <Metric size="lg" label="Current value" value={<span className="num">{formatINRCompact(p.value)}</span>} />
         <Metric label="Invested" value={<span className="num">{formatINRCompact(p.invested)}</span>} />
-        <Metric label="Total returns" value={<Delta value={p.pnl} compact className="text-[20px]" />} delta={<Delta pct={p.pnlPct} />} />
+        <Metric label="Total returns" value={<Delta value={p.pnl} compact />} delta={<Delta pct={p.pnlPct} />} />
         <Metric label="XIRR" value={<span className="num">{p.xirr === null ? "—" : formatPct(p.xirr, { dp: 1 })}</span>} hint="annualized, money-weighted" />
       </div>
       <div className="mt-5 flex-1 border-t border-line px-5 py-3">
-        <div className="mb-1 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <span className="eyebrow">Today&apos;s movers</span>
           <span className="text-xs">
             <span className="text-ink-3">Day P&amp;L </span>
-            <Delta value={p.dayChange} pct={p.dayChangePct} />
+            <Delta value={p.dayChange} pct={p.dayChangePct} className="font-semibold" />
           </span>
         </div>
         <ul>
           {p.movers.map((m) => (
-            <li key={m.symbol} className="flex items-center justify-between gap-3 border-b border-line py-2 text-[13px] last:border-0">
+            <li key={m.symbol} className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-[13px] last:border-0">
               <span className="min-w-0">
-                <span className="font-mono text-[11.5px] text-ink">{m.symbol}</span>
+                <span className="font-mono text-[12px] font-medium text-ink">{m.symbol}</span>
                 <span className="ml-2 truncate text-xs text-ink-3">{m.name}</span>
               </span>
-              <Delta value={m.dayChange} pct={m.dayChangePct} />
+              <Delta value={m.dayChange} pct={m.dayChangePct} className="font-medium" />
             </li>
           ))}
         </ul>
@@ -98,18 +98,18 @@ export function CashFlowCard({ flows, savingsRate }: { flows: Flow[]; savingsRat
       <div className="flex-1 px-3 pt-2">
         <CashFlowChart flows={flows} height={200} />
       </div>
-      <div className="grid grid-cols-3 gap-4 border-t border-line px-5 py-3 text-xs">
+      <div className="grid grid-cols-3 gap-4 border-t border-line px-5 py-3.5">
         <div>
-          <div className="text-ink-3">This month in</div>
-          <div className="num mt-0.5 text-ink">{formatINRCompact(cur.income)}</div>
+          <div className="eyebrow">This month in</div>
+          <div className="type-value mt-1 text-[15px]">{formatINRCompact(cur.income)}</div>
         </div>
         <div>
-          <div className="text-ink-3">This month out</div>
-          <div className="num mt-0.5 text-ink">{formatINRCompact(cur.spend + cur.emi)}</div>
+          <div className="eyebrow">This month out</div>
+          <div className="type-value mt-1 text-[15px]">{formatINRCompact(cur.spend + cur.emi)}</div>
         </div>
         <div>
-          <div className="text-ink-3">Invested</div>
-          <div className="num mt-0.5 text-ink">{formatINRCompact(cur.invested)}</div>
+          <div className="eyebrow">Invested</div>
+          <div className="type-value mt-1 text-[15px]">{formatINRCompact(cur.invested)}</div>
         </div>
       </div>
     </Card>
@@ -128,7 +128,7 @@ export function InsightsCard({ items }: { items: { id: string; kind: string; ton
             <div className="flex gap-3 rounded-md px-3 py-2.5 transition-colors group-hover:bg-surface-2">
               <Icon className={cn("mt-0.5 size-3.5 shrink-0", i.tone === "attention" ? "text-warn" : i.tone === "positive" ? "text-pos" : "text-ink-3")} aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2 text-[13px] text-ink">
+                <div className="flex items-start justify-between gap-2 text-[13.5px] font-medium text-ink">
                   {i.title}
                   {i.href && <ArrowUpRight className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />}
                 </div>

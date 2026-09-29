@@ -264,29 +264,32 @@ function TransactionsInner() {
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 text-xs">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-ink-3">
-            <span aria-live="polite">
-              <span className="num text-ink">{total.toLocaleString("en-IN")}</span> transactions
-            </span>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-5 py-4">
+          <dl className="flex flex-wrap items-end gap-x-10 gap-y-3">
+            <div aria-live="polite">
+              <dt className="eyebrow">Transactions</dt>
+              <dd className="type-value mt-1.5">{total.toLocaleString("en-IN")}</dd>
+            </div>
             {head && (
               <>
-                <span>
-                  Out <span className="num text-ink-2">{formatINR(head.totals.debit)}</span>
-                </span>
-                <span>
-                  In <span className="num text-pos">{formatINR(head.totals.credit)}</span>
-                </span>
+                <div>
+                  <dt className="eyebrow">Money out</dt>
+                  <dd className="type-value mt-1.5">{formatINR(head.totals.debit)}</dd>
+                </div>
+                <div>
+                  <dt className="eyebrow">Money in</dt>
+                  <dd className="type-value mt-1.5 text-pos">{formatINR(head.totals.credit)}</dd>
+                </div>
               </>
             )}
-          </div>
+          </dl>
           {filtersActive ? (
-            <button className="text-ink-2 hover:text-ink" onClick={clearAll}>
+            <button className="text-xs font-medium text-ink-2 hover:text-ink" onClick={clearAll}>
               Clear filters
             </button>
           ) : null}
         </div>
-        <div className="hidden grid-cols-[32px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px] gap-4 border-b border-line px-4 py-2 text-[11px] uppercase tracking-wider text-ink-3 md:grid">
+        <div className="hidden grid-cols-[32px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px] gap-4 border-b border-line px-4 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-3 md:grid">
           <span />
           <span>Merchant</span>
           <span>Category</span>

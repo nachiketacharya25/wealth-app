@@ -35,7 +35,7 @@ export function SettingsView() {
             aria-selected={tab === t.id}
             data-active={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={cn("relative whitespace-nowrap px-3 pb-2.5 pt-1 text-[13px] transition-colors", tab === t.id ? "text-ink" : "text-ink-3 hover:text-ink-2")}
+            className={cn("relative whitespace-nowrap px-3 pb-3 pt-1 text-[13.5px] transition-colors", tab === t.id ? "font-medium text-ink" : "font-medium text-ink-3 hover:text-ink-2")}
           >
             {t.label}
           </button>
@@ -86,7 +86,7 @@ function Consents() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[14px] font-medium">{c.providerName}</span>
+                <span className="type-card-title">{c.providerName}</span>
                 <span
                   className={cn(
                     "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
@@ -166,7 +166,7 @@ function DataRights() {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card className="p-5">
-        <div className="flex items-center gap-2 text-[14px] font-medium">
+        <div className="type-card-title flex items-center gap-2">
           <Download className="size-4 text-ink-3" /> Download your data
         </div>
         <p className="mt-2 text-sm text-ink-2">A complete, machine-readable JSON export of everything Meridian holds about you: accounts, transactions, holdings, assets, liabilities, consents and the audit trail.</p>
@@ -175,7 +175,7 @@ function DataRights() {
         </a>
       </Card>
       <Card className="p-5">
-        <div className="flex items-center gap-2 text-[14px] font-medium">
+        <div className="type-card-title flex items-center gap-2">
           <Trash2 className="size-4 text-ink-3" /> Delete your data
         </div>
         <p className="mt-2 text-sm text-ink-2">Erase data from Meridian. Consent records and the audit log are kept as proof of consent and withdrawal, as required.</p>
@@ -194,7 +194,7 @@ function DataRights() {
         {done && <p className="mt-3 flex items-center gap-1.5 text-xs text-pos"><CheckCircle2 className="size-3.5" /> {done}</p>}
       </Card>
       <Card className="p-5 lg:col-span-2">
-        <div className="flex items-center gap-2 text-[14px] font-medium">
+        <div className="type-card-title flex items-center gap-2">
           <RotateCcw className="size-4 text-ink-3" /> Reset demo workspace
         </div>
         <p className="mt-2 text-sm text-ink-2">Regenerate the synthetic demo dataset. Useful after testing deletion or adding manual entries.</p>

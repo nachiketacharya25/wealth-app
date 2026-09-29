@@ -53,8 +53,8 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolea
                 aria-current={isItemActive ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-                  isItemActive ? "text-accent-bright" : "text-ink-3 hover:text-ink-2",
+                  "relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13.5px] font-medium tracking-[-0.005em] transition-colors",
+                  isItemActive ? "text-accent-bright" : "text-ink-2 hover:text-ink",
                   collapsed && "justify-center px-0",
                 )}
               >

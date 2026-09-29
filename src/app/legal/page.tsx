@@ -14,8 +14,8 @@ export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, p
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-8">
-      <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>
-      <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-ink-2">{children}</div>
+      <h2 className="font-display text-[26px] leading-tight tracking-tight text-ink">{title}</h2>
+      <div className="mt-4 space-y-4 text-[14px] leading-relaxed text-ink-2">{children}</div>
     </section>
   );
 }
@@ -52,8 +52,8 @@ export default function LegalPage() {
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-20 pt-10">
         <Breadcrumbs items={[{ name: "Meridian", path: "/" }, { name: "Legal & disclosures", path: "/legal" }]} />
-        <h1 className="font-display text-[36px] leading-tight tracking-tight">Legal, disclosures &amp; methodology</h1>
-        <p className="mt-2 text-ink-2">What {c.productName} is, what it is not, how it treats your data, and exactly how every number is calculated.</p>
+        <h1 className="type-title">Legal, disclosures &amp; methodology</h1>
+        <p className="type-subtitle mt-3">What {c.productName} is, what it is not, how it treats your data, and exactly how every number is calculated.</p>
         <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2 text-xs">
           {[
             ["status", "Regulatory status"],
@@ -74,12 +74,12 @@ export default function LegalPage() {
         <Section id="status" title="Regulatory status">
           {c.disclosures.map((d) => (
             <div key={d.id}>
-              <h3 className="font-medium text-ink">{d.title}</h3>
+              <h3 className="text-[14.5px] font-semibold tracking-tight text-ink">{d.title}</h3>
               <p className="mt-1">{d.body}</p>
             </div>
           ))}
           <div>
-            <h3 className="font-medium text-ink">Registrations</h3>
+            <h3 className="text-[14.5px] font-semibold tracking-tight text-ink">Registrations</h3>
             {c.registrations.length === 0 ? (
               <p className="mt-1">No regulatory registrations are held. {c.productName} does not offer any service that requires one.</p>
             ) : (
@@ -93,7 +93,7 @@ export default function LegalPage() {
             )}
           </div>
           <div>
-            <h3 className="font-medium text-ink">Enabled features</h3>
+            <h3 className="text-[14.5px] font-semibold tracking-tight text-ink">Enabled features</h3>
             <p className="mt-1">
               {c.gates.filter((g) => g.enabled).map((g) => g.gate.toLowerCase()).join(", ")}. Research, advisory, execution and distribution are disabled.
             </p>
@@ -142,7 +142,7 @@ export default function LegalPage() {
             </li>
           </ul>
           <div>
-            <h3 className="font-medium text-ink">Processors</h3>
+            <h3 className="text-[14.5px] font-semibold tracking-tight text-ink">Processors</h3>
             <ul className="mt-1 list-disc pl-5">
               {c.processors.map((p) => (
                 <li key={p.role}>

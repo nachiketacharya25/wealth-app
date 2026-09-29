@@ -106,11 +106,11 @@ export function InvestmentsView() {
     <ScrollReveal>
       {header}
 
-      <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-3 xl:grid-cols-6">
-        <Metric label="Current value" value={<span className="num">{formatINR(t.value)}</span>} />
+      <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-3 2xl:grid-cols-6">
+        <Metric size="lg" label="Current value" value={<span className="num">{formatINR(t.value)}</span>} />
         <Metric label="Total invested" value={<span className="num">{formatINR(t.invested)}</span>} />
-        <Metric label="Total returns" value={<Delta value={t.pnl} className="text-[20px]" />} delta={<Delta pct={t.pnlPct} />} />
-        <Metric label="Today's P&L" value={<Delta value={t.dayChange} className="text-[20px]" />} delta={<Delta pct={t.dayChangePct} />} hint={data.market.state === "OPEN" ? "Market open" : "Market closed"} />
+        <Metric size="lg" label="Total returns" value={<Delta value={t.pnl} />} delta={<Delta pct={t.pnlPct} />} />
+        <Metric label="Today's P&L" value={<Delta value={t.dayChange} />} delta={<Delta pct={t.dayChangePct} />} hint={data.market.state === "OPEN" ? "Market open" : "Market closed"} />
         <Metric label="XIRR" value={<span className="num">{t.xirr === null ? "—" : formatPct(t.xirr, { dp: 2 })}</span>} hint="Money-weighted, annualized" />
         <Metric label="CAGR" value={<span className="num">{t.cagr === null ? "—" : formatPct(t.cagr, { dp: 2 })}</span>} hint={`Over ${t.holdingYears.toFixed(1)} yr avg. holding`} />
       </Card>
@@ -209,8 +209,8 @@ function BarList({ items, colorFor }: { items: Group[]; colorFor?: (name: string
               {colorFor && <span className="size-2 rounded-[2px]" style={{ background: colorFor(i.name) }} aria-hidden />}
               {i.name}
             </span>
-            <span className="num shrink-0 text-ink">
-              {formatPct(i.weight, { dp: 1 })} <span className="ml-1 text-ink-3">{formatINRCompact(i.value)}</span>
+            <span className="num shrink-0 font-semibold text-ink">
+              {formatPct(i.weight, { dp: 1 })} <span className="ml-1 font-normal text-ink-3">{formatINRCompact(i.value)}</span>
             </span>
           </div>
           <div className="h-1.5 rounded-full bg-surface-3">
@@ -225,9 +225,9 @@ function BarList({ items, colorFor }: { items: Group[]; colorFor?: (name: string
 function Th({ children, k, sort, onSort, className }: { children: React.ReactNode; k?: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (k: SortKey) => void; className?: string }) {
   const active = k && sort.key === k;
   return (
-    <th scope="col" className={cn("whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-ink-3 first:pl-5 first:text-left", className)} aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
+    <th scope="col" className={cn("whitespace-nowrap px-3 py-3 text-right uppercase text-ink-3 first:pl-5 first:text-left", className)} aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
       {k ? (
-        <button onClick={() => onSort(k)} className={cn("inline-flex items-center gap-1 hover:text-ink-2", active && "text-ink-2")}>
+        <button onClick={() => onSort(k)} className={cn("inline-flex items-center gap-1 uppercase tracking-[inherit] hover:text-ink-2", active && "text-ink-2")}>
           {children}
           {active && (sort.dir === 1 ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
         </button>
@@ -266,9 +266,9 @@ function HoldingTable({ rows, tab, sort, onSort, active, onActive, sparks }: { r
               tabIndex={0}
               className={cn("cursor-default border-b border-line transition-colors last:border-0", on ? "bg-surface-2" : "hover:bg-surface-2/60")}
             >
-              <td className="max-w-[260px] py-2.5 pl-5 pr-3">
-                <div className="truncate text-ink">{p.name}</div>
-                <div className="font-mono text-[10.5px] text-ink-3">
+              <td className="max-w-[260px] py-3 pl-5 pr-3">
+                <div className="truncate font-medium text-ink">{p.name}</div>
+                <div className="mt-0.5 font-mono text-[10.5px] text-ink-3">
                   {mf ? p.sector : `${p.exchange}: ${p.symbol}`}
                 </div>
               </td>
@@ -276,9 +276,9 @@ function HoldingTable({ rows, tab, sort, onSort, active, onActive, sparks }: { r
               <td className="num px-3 text-right text-ink-2">{formatPrice(p.avgCost)}</td>
               <td className="num px-3 text-right text-ink">{formatPrice(p.price)}</td>
               <td className="num px-3 text-right text-ink-2">{formatINR(p.invested)}</td>
-              <td className="num px-3 text-right text-ink">{formatINR(p.value)}</td>
+              <td className="num px-3 text-right font-semibold text-ink">{formatINR(p.value)}</td>
               <td className="px-3 text-right">
-                <Delta value={p.pnl} className="justify-end" />
+                <Delta value={p.pnl} className="justify-end font-semibold" />
                 <div className="text-[11px]"><Delta pct={p.pnlPct} /></div>
               </td>
               <td className="px-3 text-right">
@@ -286,7 +286,7 @@ function HoldingTable({ rows, tab, sort, onSort, active, onActive, sparks }: { r
                   <span className="num text-ink-2">{p.xirr === null ? "—" : formatPct(p.xirr, { dp: 1 })}</span>
                 ) : (
                   <>
-                    <Delta value={p.dayChange} className="justify-end" />
+                    <Delta value={p.dayChange} className="justify-end font-medium" />
                     <div className="text-[11px]"><Delta pct={p.dayChangePct} /></div>
                   </>
                 )}
@@ -308,15 +308,15 @@ function HoldingDetail({ p, spark }: { p: Position; spark: number[] }) {
       <div>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-medium">{p.name}</div>
+          <div className="type-card-title truncate">{p.name}</div>
           <div className="mt-0.5 font-mono text-[11px] text-ink-3">
             {p.exchange === "AMFI" ? "AMFI" : `${p.exchange}: ${p.symbol}`}
             {p.isin ? ` · ${p.isin}` : ""}
           </div>
         </div>
         <div className="text-right">
-          <div className="num text-[15px]">{formatPrice(p.price)}</div>
-          <Delta pct={p.dayChangePct} className="text-xs" />
+          <div className="type-value">{formatPrice(p.price)}</div>
+          <Delta pct={p.dayChangePct} className="text-xs font-medium" />
         </div>
       </div>
       <div className="mt-3 h-[140px]" role="img" aria-label={`${p.name} price, last 90 days`}>
@@ -325,17 +325,17 @@ function HoldingDetail({ p, spark }: { p: Position; spark: number[] }) {
       </div>
       <dl className="mt-4 grid h-fit grid-cols-2 gap-x-4 gap-y-2.5 text-[12.5px]">
         <dt className="text-ink-3">Weight in portfolio</dt>
-        <dd className="num text-right">{formatPct(p.weight, { dp: 2 })}</dd>
+        <dd className="num text-right font-medium text-ink">{formatPct(p.weight, { dp: 2 })}</dd>
         <dt className="text-ink-3">Unrealised P&amp;L</dt>
-        <dd className="text-right"><Delta value={p.pnl} pct={p.pnlPct} className="justify-end" /></dd>
+        <dd className="text-right"><Delta value={p.pnl} pct={p.pnlPct} className="justify-end font-medium" /></dd>
         <dt className="text-ink-3">XIRR</dt>
-        <dd className="num text-right">{p.xirr === null ? "—" : formatPct(p.xirr, { dp: 2 })}</dd>
+        <dd className="num text-right font-medium text-ink">{p.xirr === null ? "—" : formatPct(p.xirr, { dp: 2 })}</dd>
         <dt className="text-ink-3">First bought</dt>
-        <dd className="text-right">{formatDate(p.firstBuy)}</dd>
+        <dd className="text-right font-medium text-ink">{formatDate(p.firstBuy)}</dd>
         <dt className="text-ink-3">{p.assetClass === "MUTUAL_FUND" ? "Purchases (incl. SIPs)" : "Buy lots"}</dt>
-        <dd className="num text-right">{p.lots}</dd>
+        <dd className="num text-right font-medium text-ink">{p.lots}</dd>
         <dt className="text-ink-3">{p.assetClass === "MUTUAL_FUND" ? "Category" : "Sector"}</dt>
-        <dd className="text-right">{p.sector}</dd>
+        <dd className="text-right font-medium text-ink">{p.sector}</dd>
       </dl>
     </div>
   );

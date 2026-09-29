@@ -77,7 +77,7 @@ function XAxisLabel({
       }}
     >
       <span
-        className={cn("whitespace-nowrap text-chart-label text-xs")}
+        className={cn("whitespace-nowrap text-chart-label text-[11px] tabular-nums")}
         style={{
           opacity,
           transition: "opacity 0.4s ease-in-out",

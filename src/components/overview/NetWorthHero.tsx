@@ -55,27 +55,27 @@ export function NetWorthHero({ netWorth, assets, liabilities, change, debtToAsse
             <span className="eyebrow">Total net worth</span>
             <DemoBadge />
           </div>
-          <div className="mt-3 text-[42px] font-semibold leading-none tracking-[-0.035em] drop-shadow-[0_2px_24px_rgba(212,175,106,0.25)] sm:text-[64px]">
+          <div className="num mt-4 text-[44px] font-semibold leading-none tracking-[-0.035em] drop-shadow-[0_2px_24px_rgba(212,175,106,0.25)] sm:text-[64px]">
             <AnimatedNumber value={netWorth} format={fmt} className="text-gold" />
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <Delta value={change.abs} pct={change.pct} />
-            <span className="text-ink-3">today</span>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+            <Delta value={change.abs} pct={change.pct} className="font-semibold" />
+            <span className="text-sm text-ink-3">today</span>
             <span className="hidden text-ink-3 sm:inline">·</span>
             <span className="text-xs text-ink-3">as of {formatTime(new Date().toISOString())} IST</span>
           </div>
-          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
             <div>
               <dt className="eyebrow">Assets</dt>
-              <dd className="num mt-1 text-[15px] text-ink">{formatINRCompact(assets)}</dd>
+              <dd className="type-value mt-1.5">{formatINRCompact(assets)}</dd>
             </div>
             <div>
               <dt className="eyebrow">Liabilities</dt>
-              <dd className="num mt-1 text-[15px] text-ink">{formatINRCompact(liabilities)}</dd>
+              <dd className="type-value mt-1.5">{formatINRCompact(liabilities)}</dd>
             </div>
             <div>
               <dt className="eyebrow">Debt-to-asset</dt>
-              <dd className="num mt-1 text-[15px] text-ink">{formatPct(debtToAsset, { dp: 1 })}</dd>
+              <dd className="type-value mt-1.5">{formatPct(debtToAsset, { dp: 1 })}</dd>
             </div>
           </dl>
         </div>

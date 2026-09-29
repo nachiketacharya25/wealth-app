@@ -123,8 +123,8 @@ function Inner() {
     <div>
       {header(true)}
 
-      <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-5">
-        <Metric label="Total debt" value={<span className="num">{formatINR(data.totals.debt)}</span>} />
+      <Card className="mb-5 grid grid-cols-2 gap-6 p-5 md:grid-cols-3 xl:grid-cols-5">
+        <Metric size="lg" label="Total debt" value={<span className="num">{formatINR(data.totals.debt)}</span>} />
         <Metric label="Monthly EMIs" value={<span className="num">{formatINR(data.totals.monthly)}</span>} />
         <Metric label="Debt-to-asset" value={<span className="num">{formatPct(data.totals.debtToAsset, { dp: 1 })}</span>} hint="Total debt ÷ total assets" />
         <Metric label="Weighted rate" value={<span className="num">{formatPct(data.totals.weightedRate, { dp: 2 })}</span>} hint="By outstanding, loans only" />
@@ -140,18 +140,18 @@ function Inner() {
         </Card>
       )}
 
-      <h2 className="eyebrow mb-3">Loans</h2>
+      <h2 className="type-section mb-4">Loans</h2>
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {data.loans.map((l) => (
           <Tilt key={l.id} max={4}><Card className="card-hover h-full p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[14px] font-medium">{l.institution} {l.name.toLowerCase()}</div>
-                <div className="text-xs text-ink-3">{l.typeLabel} · {l.source === "MANUAL" ? "Manual" : l.sourceName}</div>
+                <div className="type-card-title">{l.institution} {l.name.toLowerCase()}</div>
+                <div className="type-card-sub mt-0.5">{l.typeLabel} · {l.source === "MANUAL" ? "Manual" : l.sourceName}</div>
               </div>
               <div className="text-right">
-                <div className="num text-[17px] font-medium">{formatINR(l.outstanding)}</div>
-                <div className="text-[11px] text-ink-3">of {formatINRCompact(l.principal)}</div>
+                <div className="type-kpi text-[22px]">{formatINR(l.outstanding)}</div>
+                <div className="type-meta mt-1">of {formatINRCompact(l.principal)}</div>
               </div>
             </div>
             <div className="mt-4">
@@ -164,23 +164,23 @@ function Inner() {
             </div>
             <dl className="mt-4 grid grid-cols-3 gap-3 text-[12.5px]">
               <div>
-                <dt className="text-ink-3">Rate</dt>
-                <dd className="num mt-0.5">{formatPct(l.rate, { dp: 2 })}</dd>
+                <dt className="eyebrow">Rate</dt>
+                <dd className="num mt-1 font-semibold text-ink">{formatPct(l.rate, { dp: 2 })}</dd>
               </div>
               <div>
-                <dt className="text-ink-3">{l.monthly ? "EMI" : "Due"}</dt>
-                <dd className="num mt-0.5">{formatINR(l.monthly || l.outstanding)}</dd>
+                <dt className="eyebrow">{l.monthly ? "EMI" : "Due"}</dt>
+                <dd className="num mt-1 font-semibold text-ink">{formatINR(l.monthly || l.outstanding)}</dd>
               </div>
               <div>
-                <dt className="text-ink-3">Remaining</dt>
-                <dd className="mt-0.5">{l.monthly ? tenure(l.remainingMonths) : "—"}</dd>
+                <dt className="eyebrow">Remaining</dt>
+                <dd className="mt-1 font-semibold text-ink">{l.monthly ? tenure(l.remainingMonths) : "—"}</dd>
               </div>
             </dl>
             {l.nextPayment && (
               <div className="mt-4 rounded-md border border-line bg-canvas px-3 py-2 text-xs">
                 <div className="flex justify-between">
                   <span className="text-ink-3">Next payment · {formatDateShort(l.nextPayment.date)}</span>
-                  <span className="num text-ink">{formatINR(l.nextPayment.amount)}</span>
+                  <span className="num font-semibold text-ink">{formatINR(l.nextPayment.amount)}</span>
                 </div>
                 {l.nextPayment.interest > 0 && (
                   <div className="mt-1 text-[11px] text-ink-3">
@@ -193,19 +193,19 @@ function Inner() {
         ))}
       </div>
 
-      <h2 className="eyebrow mb-3">Credit cards</h2>
+      <h2 className="type-section mb-4">Credit cards</h2>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {data.cards.map((c, i) => (
           <Card key={c.id} className="card-hover grid gap-5 p-5 sm:grid-cols-[minmax(0,300px)_1fr]">
             <MetalCard name={c.name} holder="Aarav Mehta" masked={c.maskedNumber} finish={/gold/i.test(c.name) ? "gold" : i % 2 ? "graphite" : "gold"} network={/amazon/i.test(c.name) ? "VISA" : "Mastercard"} />
             <div className="flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 text-[14px] font-medium">
+                <div className="type-card-title flex items-center gap-2">
                   <StatusDot status={c.status} /> {c.name}
                 </div>
-                <div className="text-xs text-ink-3">{c.institution} · ••{c.maskedNumber?.slice(-4)}</div>
-                <div className="num mt-3 text-[24px] font-semibold text-ink">{formatINR(c.outstanding)}</div>
-                <div className="text-[11px] text-ink-3">outstanding</div>
+                <div className="type-card-sub mt-0.5">{c.institution} · ••{c.maskedNumber?.slice(-4)}</div>
+                <div className="type-kpi-lg mt-4">{formatINR(c.outstanding)}</div>
+                <div className="eyebrow mt-1.5">Outstanding</div>
               </div>
               <div className="mt-4">
                 <div className="mb-1 flex justify-between text-[11px] text-ink-3">
@@ -220,7 +220,7 @@ function Inner() {
                 <div className="mt-3 rounded-md border border-line bg-canvas/60 px-3 py-2 text-xs">
                   <div className="flex justify-between">
                     <span className="text-ink-3">Due {formatDateShort(c.nextPayment.date)}</span>
-                    <span className="num text-ink">{formatINR(c.nextPayment.amount)}</span>
+                    <span className="num font-semibold text-ink">{formatINR(c.nextPayment.amount)}</span>
                   </div>
                   <div className="mt-1 text-[11px] text-ink-3">Minimum due (est.) {formatINR(c.nextPayment.minimumDue)}</div>
                 </div>

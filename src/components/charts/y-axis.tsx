@@ -153,7 +153,7 @@ const YAxisInner = memo(function YAxisInner({
             }}
           >
             <span
-              className="text-chart-label text-xs"
+              className="text-chart-label text-[11px] tabular-nums"
               style={tick.labelColor ? { color: tick.labelColor } : undefined}
             >
               {tick.label}

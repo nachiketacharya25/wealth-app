@@ -86,14 +86,14 @@ export function TransactionRowCompact({ t }: { t: TxView }) {
       <MerchantAvatar name={t.merchant} method={t.method} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 truncate text-[13px] text-ink">
-          <span className="truncate">{t.merchant}</span>
+          <span className="truncate font-medium">{t.merchant}</span>
           <StatusBadge status={t.status} />
         </div>
-        <div className="truncate text-[11.5px] text-ink-3">
+        <div className="mt-0.5 truncate text-[11.5px] text-ink-3">
           {t.categoryName} · {METHOD_META[t.method]?.label ?? t.method} · {formatDateShort(t.postedAt)}, {formatTime(t.postedAt)}
         </div>
       </div>
-      <Amount t={t} className="text-[13px]" />
+      <Amount t={t} className="text-[13.5px] font-semibold" />
     </div>
   );
 }
@@ -168,7 +168,7 @@ export function ExpandableRow({ t, categories, open, onToggle, onUpdated, style,
         <MerchantAvatar name={t.merchant} method={t.method} />
         <span className="min-w-0">
           <span className="flex items-center gap-2 truncate text-[13px] text-ink">
-            <span className="truncate">{t.merchant}</span>
+            <span className="truncate font-medium">{t.merchant}</span>
             <StatusBadge status={t.status} />
             {t.recurringKey && <Repeat className="size-3 shrink-0 text-ink-3" aria-label="Recurring" />}
           </span>
@@ -182,7 +182,7 @@ export function ExpandableRow({ t, categories, open, onToggle, onUpdated, style,
           {METHOD_META[t.method]?.label ?? t.method} · {t.institution}
           <span className="block text-[11px]">{formatDateShort(t.postedAt)}, {formatTime(t.postedAt)}</span>
         </span>
-        <Amount t={t} className="text-right text-[13px]" />
+        <Amount t={t} className="text-right text-[13.5px] font-semibold" />
       </button>
       <div className="t-acc-panel">
         <div className="t-acc-panel-inner">

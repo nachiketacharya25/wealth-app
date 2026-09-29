@@ -16,10 +16,10 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
 
 export function CardHeader({ title, subtitle, action, className }: { title: React.ReactNode; subtitle?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <header className={cn("flex items-start justify-between gap-4 px-5 pt-4", className)}>
+    <header className={cn("flex items-start justify-between gap-4 px-5 pt-5", className)}>
       <div className="min-w-0">
-        <h2 className="text-[13px] font-medium text-ink">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p>}
+        <h2 className="type-card-title">{title}</h2>
+        {subtitle && <p className="type-card-sub mt-1">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </header>
@@ -30,8 +30,8 @@ export function Delta({ value, pct, className, compact }: { value?: number; pct?
   const tone = toneOf(value ?? pct ?? 0);
   const arrow = tone === "pos" ? "▲" : tone === "neg" ? "▼" : "";
   return (
-    <span className={cn("num inline-flex items-center gap-1 whitespace-nowrap", tone === "pos" && "text-pos", tone === "neg" && "text-neg", tone === "neu" && "text-ink-2", className)}>
-      {arrow && <span aria-hidden className="text-[0.7em]">{arrow}</span>}
+    <span className={cn("num inline-flex items-center gap-[0.3em] whitespace-nowrap", tone === "pos" && "text-pos", tone === "neg" && "text-neg", tone === "neu" && "text-ink-2", className)}>
+      {arrow && <span aria-hidden className="text-[0.55em]">{arrow}</span>}
       {value !== undefined && (compact ? formatINRCompact(value, { sign: true }) : formatINR(value, { sign: true }))}
       {pct !== undefined && <span className={cn(value !== undefined && "opacity-80")}>{value !== undefined ? `(${formatPct(pct, { sign: true })})` : formatPct(pct, { sign: true })}</span>}
       <span className="sr-only">{tone === "pos" ? "increase" : tone === "neg" ? "decrease" : "no change"}</span>
@@ -39,14 +39,17 @@ export function Delta({ value, pct, className, compact }: { value?: number; pct?
   );
 }
 
-/** Stat tile: label · value · optional delta · optional hint. */
-export function Metric({ label, value, delta, hint, className }: { label: string; value: React.ReactNode; delta?: React.ReactNode; hint?: React.ReactNode; className?: string }) {
+/**
+ * Stat tile: label · value · optional delta · optional hint.
+ * `size`: "lg" for the one or two headline figures in a row, "md" for the rest, "sm" inside dense cards.
+ */
+export function Metric({ label, value, delta, hint, className, size = "md" }: { label: string; value: React.ReactNode; delta?: React.ReactNode; hint?: React.ReactNode; className?: string; size?: "sm" | "md" | "lg" }) {
   return (
     <div className={cn("min-w-0", className)}>
       <div className="eyebrow">{label}</div>
-      <div className="mt-1.5 truncate text-[20px] font-medium tracking-tight text-ink">{value}</div>
-      {delta && <div className="mt-1 text-xs">{delta}</div>}
-      {hint && <div className="mt-1 text-xs text-ink-3">{hint}</div>}
+      <div className={cn("truncate", size === "lg" ? "type-kpi-lg mt-2" : size === "sm" ? "type-value mt-1.5" : "type-kpi mt-2")}>{value}</div>
+      {delta && <div className="mt-1.5 text-[12.5px] font-medium">{delta}</div>}
+      {hint && <div className="type-meta mt-1.5">{hint}</div>}
     </div>
   );
 }
@@ -93,8 +96,8 @@ export function EmptyState({ title, body, actions }: { title: string; body: stri
       <div className="mb-5 grid size-12 place-items-center rounded-full border border-line-strong bg-surface-2">
         <span className="size-2 rounded-full bg-accent" />
       </div>
-      <h2 className="text-lg font-medium tracking-tight">{title}</h2>
-      <p className="mt-2 max-w-md text-sm text-ink-2">{body}</p>
+      <h2 className="font-display text-[30px] leading-tight tracking-tight text-ink">{title}</h2>
+      <p className="type-subtitle mt-2 max-w-md">{body}</p>
       {actions && <div className="mt-6 flex gap-2">{actions}</div>}
     </div>
   );
@@ -125,12 +128,12 @@ export function Notice({ children, className }: { children: React.ReactNode; cla
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-[34px] leading-none tracking-tight text-ink">
+        <h1 className="type-title">
           <TextReveal key={title} text={title} />
         </h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-2">{subtitle}</p>}
+        {subtitle && <p className="type-subtitle mt-2">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -139,7 +142,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-xs text-ink-2 transition-colors hover:text-ink">
+    <Link href={href} className="text-xs font-medium text-ink-2 transition-colors hover:text-accent-bright">
       {children}
     </Link>
   );

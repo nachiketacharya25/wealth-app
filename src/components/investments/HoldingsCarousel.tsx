@@ -136,8 +136,8 @@ export function HoldingsCarousel<T extends CarouselHolding>({ items, sparks, onS
                     {CLASS_LABEL[h.assetClass]}
                   </span>
                 </div>
-                <div className="mt-1.5 line-clamp-1 text-[13px] text-ink">{h.name}</div>
-                <div className="num mt-3 text-[22px] font-semibold text-gold-static">{formatINRCompact(h.value)}</div>
+                <div className="mt-1.5 line-clamp-1 text-[13px] font-medium text-ink">{h.name}</div>
+                <div className="num mt-3 text-[26px] font-semibold leading-none tracking-[-0.03em] text-gold-static">{formatINRCompact(h.value)}</div>
                 <div className="mt-0.5 text-xs">
                   <Delta value={h.pnl} pct={h.pnlPct} compact />
                 </div>

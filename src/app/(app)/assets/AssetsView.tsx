@@ -91,8 +91,8 @@ export function AssetsView() {
       {header}
 
       <Card className="mb-5 p-5">
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Metric label="Total assets" value={<span className="num">{formatINR(data.totals.value)}</span>} />
+        <div className="grid grid-cols-2 gap-6 xl:grid-cols-4">
+          <Metric size="lg" label="Total assets" value={<span className="num">{formatINR(data.totals.value)}</span>} />
           <Metric label="Connected" value={<span className="num">{formatINRCompact(data.totals.connected)}</span>} hint="Synced via authorized providers" />
           <Metric label="Manual" value={<span className="num">{formatINRCompact(data.totals.manual)}</span>} hint="Valued by you" />
           <Metric label="Tracked items" value={<span className="num">{data.rows.length}</span>} />
@@ -131,16 +131,16 @@ export function AssetsView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-[13px]">
-              <thead className="border-y border-line text-[11px] uppercase tracking-wider text-ink-3">
+              <thead className="border-y border-line uppercase text-ink-3">
                 <tr>
-                  <th scope="col" className="py-2.5 pl-5 pr-3 text-left font-medium">Asset</th>
-                  <th scope="col" className="px-3 text-left font-medium">Source</th>
-                  <th scope="col" className="px-3 text-right font-medium">Current value</th>
-                  <th scope="col" className="px-3 text-right font-medium">Purchase value</th>
-                  <th scope="col" className="px-3 text-right font-medium">Gain / loss</th>
-                  <th scope="col" className="px-3 text-right font-medium">Allocation</th>
-                  <th scope="col" className="px-3 text-right font-medium">12 months</th>
-                  <th scope="col" className="px-3 text-right font-medium">Updated</th>
+                  <th scope="col" className="py-3 pl-5 pr-3 text-left">Asset</th>
+                  <th scope="col" className="px-3 text-left">Source</th>
+                  <th scope="col" className="px-3 text-right">Current value</th>
+                  <th scope="col" className="px-3 text-right">Purchase value</th>
+                  <th scope="col" className="px-3 text-right">Gain / loss</th>
+                  <th scope="col" className="px-3 text-right">Allocation</th>
+                  <th scope="col" className="px-3 text-right">12 months</th>
+                  <th scope="col" className="px-3 text-right">Updated</th>
                   <th scope="col" className="pr-5"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -156,8 +156,8 @@ export function AssetsView() {
                       <div className="flex items-center gap-2.5">
                         <span className="h-7 w-1 shrink-0 rounded-full" style={{ background: SERIES[CLASS_SLOT[r.allocationClass] ?? 6] }} aria-hidden />
                         <div className="min-w-0">
-                          <div className="truncate text-ink" title={r.notes}>{r.name}</div>
-                          <div className="truncate text-[11.5px] text-ink-3">
+                          <div className="truncate font-medium text-ink" title={r.notes}>{r.name}</div>
+                          <div className="mt-0.5 truncate text-[11.5px] text-ink-3">
                             {r.categoryLabel} · {r.institution}
                           </div>
                         </div>
@@ -168,9 +168,9 @@ export function AssetsView() {
                         {r.source === "CONNECTED" ? "Connected" : "Manual"}
                       </span>
                     </td>
-                    <td className="num px-3 text-right text-ink">{formatINR(r.value)}</td>
+                    <td className="num px-3 text-right font-semibold text-ink">{formatINR(r.value)}</td>
                     <td className="num px-3 text-right text-ink-2">{r.purchaseValue === null ? "—" : formatINR(r.purchaseValue)}</td>
-                    <td className="px-3 text-right">{r.gain === null ? <span className="text-ink-3">—</span> : <Delta value={r.gain} pct={r.gainPct ?? undefined} className="justify-end" compact />}</td>
+                    <td className="px-3 text-right">{r.gain === null ? <span className="text-ink-3">—</span> : <Delta value={r.gain} pct={r.gainPct ?? undefined} className="justify-end font-medium" compact />}</td>
                     <td className="num px-3 text-right text-ink-2">{formatPct(r.allocation, { dp: 1 })}</td>
                     <td className="px-3 text-right"><Sparkline values={r.history} className="ml-auto" /></td>
                     <td className="px-3 text-right text-xs text-ink-3" title={formatDate(r.lastUpdatedAt)}>{relativeTime(r.lastUpdatedAt)}</td>

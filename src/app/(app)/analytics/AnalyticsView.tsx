@@ -73,7 +73,7 @@ export function AnalyticsView() {
         <Metric label="Avg. monthly income" value={<span className="num">{formatINRCompact(s.avgIncome)}</span>} />
         <Metric label="Avg. monthly spend" value={<span className="num">{formatINRCompact(s.avgSpend)}</span>} hint="Excludes EMIs & investments" />
         <Metric label="Avg. EMIs" value={<span className="num">{formatINRCompact(s.avgEmi)}</span>} />
-        <Metric label="Savings rate" value={<span className="num">{formatPct(s.savingsRate, { dp: 1 })}</span>} hint="(Income − spend − EMIs) ÷ income" />
+        <Metric size="lg" label="Savings rate" value={<span className="num">{formatPct(s.savingsRate, { dp: 1 })}</span>} hint="(Income − spend − EMIs) ÷ income" />
         <Metric label="Subscriptions" value={<span className="num">{formatINR(s.subscriptionsMonthly)}</span>} hint="per month, detected" />
         <Metric
           label="Spend this month"
@@ -102,21 +102,21 @@ export function AnalyticsView() {
           <CardHeader title="Where does my money go?" subtitle={`Spending by category, last ${months} months`} />
           <div className="overflow-x-auto px-5 pb-5 pt-3">
             <table className="w-full min-w-[560px] text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wider text-ink-3">
+              <thead className="uppercase text-ink-3">
                 <tr>
-                  <th scope="col" className="pb-2 text-left font-medium">Category</th>
-                  <th scope="col" className="w-[34%] pb-2 text-left font-medium"><span className="sr-only">Share</span></th>
-                  <th scope="col" className="pb-2 text-right font-medium">Total</th>
-                  <th scope="col" className="pb-2 text-right font-medium">This month</th>
-                  <th scope="col" className="pb-2 text-right font-medium">3-mo avg</th>
-                  <th scope="col" className="pb-2 text-right font-medium">Trend</th>
+                  <th scope="col" className="pb-2 text-left">Category</th>
+                  <th scope="col" className="w-[34%] pb-2 text-left"><span className="sr-only">Share</span></th>
+                  <th scope="col" className="pb-2 text-right">Total</th>
+                  <th scope="col" className="pb-2 text-right">This month</th>
+                  <th scope="col" className="pb-2 text-right">3-mo avg</th>
+                  <th scope="col" className="pb-2 text-right">Trend</th>
                 </tr>
               </thead>
               <tbody>
                 {data.categories.map((c) => (
                   <tr key={c.id} className="group border-t border-line">
                     <td className="py-2.5 pr-3">
-                      <Link href={`/transactions?category=${c.id}`} className="text-ink hover:underline">{c.name}</Link>
+                      <Link href={`/transactions?category=${c.id}`} className="font-medium text-ink hover:underline">{c.name}</Link>
                     </td>
                     <td className="pr-4">
                       <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export function AnalyticsView() {
                         <span className="num w-10 text-right text-[11px] text-ink-3">{formatPct(c.share, { dp: 0 })}</span>
                       </div>
                     </td>
-                    <td className="num text-right text-ink">{formatINRCompact(c.total)}</td>
+                    <td className="num text-right font-semibold text-ink">{formatINRCompact(c.total)}</td>
                     <td className="num text-right text-ink-2">{formatINRCompact(c.thisMonth)}</td>
                     <td className="num text-right text-ink-2">{formatINRCompact(c.avg3m)}</td>
                     <td className="pl-3 text-right">
@@ -142,10 +142,10 @@ export function AnalyticsView() {
           <CardHeader title="Top merchants" subtitle={`Last ${months} months`} />
           <ul className="px-5 pb-5 pt-3">
             {data.merchants.map((m) => (
-              <li key={m.merchant} className="border-t border-line py-2 first:border-0">
+              <li key={m.merchant} className="border-t border-line py-2.5 first:border-0">
                 <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <Link href={`/transactions?q=${encodeURIComponent(m.merchant)}`} className="truncate text-ink hover:underline">{m.merchant}</Link>
-                  <span className="num shrink-0 text-ink">{formatINRCompact(m.total)}</span>
+                  <Link href={`/transactions?q=${encodeURIComponent(m.merchant)}`} className="truncate font-medium text-ink hover:underline">{m.merchant}</Link>
+                  <span className="num shrink-0 font-semibold text-ink">{formatINRCompact(m.total)}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-3">
                   <div className="h-1 flex-1 rounded-full bg-surface-3">
@@ -175,20 +175,20 @@ function RecurringCard({ title, subtitle, items, className }: { title: string; s
   const total = items.reduce((s, i) => s + i.monthlyEquivalent, 0);
   return (
     <Card className={className}>
-      <CardHeader title={title} subtitle={subtitle} action={<span className="num text-sm text-ink">{formatINR(total)}<span className="text-xs text-ink-3"> /mo</span></span>} />
+      <CardHeader title={title} subtitle={subtitle} action={<span className="type-value">{formatINR(total)}<span className="ml-0.5 text-xs font-normal text-ink-3">/mo</span></span>} />
       <ul className="px-5 pb-4 pt-2">
         {items.length === 0 && <li className="py-4 text-sm text-ink-3">None detected yet.</li>}
         {items.map((i) => (
           <li key={i.key} className="flex items-center gap-3 border-t border-line py-2.5 text-[13px] first:border-0">
             <Repeat className="size-3.5 shrink-0 text-ink-3" aria-hidden />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-ink">{i.merchant}</div>
-              <div className="text-[11.5px] text-ink-3">
+              <div className="truncate font-medium text-ink">{i.merchant}</div>
+              <div className="mt-0.5 text-[11.5px] text-ink-3">
                 {i.categoryName} · {i.cadence === "MONTHLY" ? "Monthly" : "Yearly"} · last {formatDateShort(i.lastDate)}
               </div>
             </div>
             <div className="text-right">
-              <div className="num text-ink">{formatINR(i.averageAmount)}</div>
+              <div className="num font-semibold text-ink">{formatINR(i.averageAmount)}</div>
               {i.cadence === "YEARLY" && <div className="num text-[11px] text-ink-3">≈ {formatINR(i.monthlyEquivalent)}/mo</div>}
             </div>
           </li>

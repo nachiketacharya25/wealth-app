@@ -55,7 +55,7 @@ export function AllocationCard({ items, total, netWorth, liabilities }: { items:
         >
           <span className="size-2.5 shrink-0 rounded-full shadow-[0_0_10px_currentColor]" style={{ background: SERIES[i.slot], color: SERIES[i.slot] }} aria-hidden />
           <span className="flex-1 truncate text-ink-2">{i.label}</span>
-          <span className="num text-ink">{formatINRCompact(i.value)}</span>
+          <span className="num font-semibold text-ink">{formatINRCompact(i.value)}</span>
           <span className="num w-12 text-right text-xs text-ink-3">{formatPct(i.weight, { dp: 1 })}</span>
         </li>
       ))}
@@ -86,8 +86,8 @@ export function AllocationCard({ items, total, netWorth, liabilities }: { items:
                 <div className="pointer-events-none absolute inset-0 grid place-items-center">
                   <SwapView swapKey={focus?.id ?? "total"} durationMs={150} className="text-center">
                     <div className="eyebrow">{focus ? focus.label : "Total assets"}</div>
-                    <div className="num mt-1 text-[20px] font-semibold text-gold-static">{formatINRCompact(focus ? focus.value : total)}</div>
-                    {focus && <div className="num text-xs text-ink-3">{formatPct(focus.weight, { dp: 1 })}</div>}
+                    <div className="num mt-1.5 text-[26px] font-semibold leading-none tracking-[-0.03em] text-gold-static">{formatINRCompact(focus ? focus.value : total)}</div>
+                    {focus && <div className="num mt-1 text-xs font-medium text-ink-2">{formatPct(focus.weight, { dp: 1 })}</div>}
                   </SwapView>
                 </div>
               </div>

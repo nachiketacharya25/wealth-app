@@ -90,7 +90,7 @@ export function AccountsView() {
       <div className="space-y-8">
         {data.groups.map((g) => (
           <section key={g.id} aria-labelledby={`g-${g.id}`}>
-            <h2 id={`g-${g.id}`} className="eyebrow mb-3">{g.label}</h2>
+            <h2 id={`g-${g.id}`} className="type-section mb-4">{g.label}</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {g.accounts.map((a) => (
                 <Tilt key={a.id} max={4}><AccountCard
@@ -106,17 +106,17 @@ export function AccountsView() {
         ))}
 
         <section aria-labelledby="g-loans">
-          <h2 id="g-loans" className="eyebrow mb-3">Loans</h2>
+          <h2 id="g-loans" className="type-section mb-4">Loans</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.loans.map((l) => (
               <Card key={l.id} className="card-hover p-5">
                 <div className="flex items-start justify-between gap-3">
                   <Institution name={l.institution} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-medium">{l.name}</div>
-                    <div className="text-xs text-ink-3">EMI {formatINR(l.emi)}</div>
+                    <div className="type-card-title truncate">{l.name}</div>
+                    <div className="type-card-sub mt-0.5">EMI {formatINR(l.emi)}</div>
                   </div>
-                  <div className="num text-right text-[15px]">{formatINR(l.value)}</div>
+                  <div className="type-value text-right">{formatINR(l.value)}</div>
                 </div>
                 <div className="mt-4 flex items-center justify-between text-[11px] text-ink-3">
                   {l.source && <SourceBadge name={l.source.name} mode={l.source.mode} />}
@@ -128,13 +128,13 @@ export function AccountsView() {
         </section>
 
         <section aria-labelledby="g-other">
-          <h2 id="g-other" className="eyebrow mb-3">Other holdings</h2>
+          <h2 id="g-other" className="type-section mb-4">Other holdings</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {data.other.map((o) => (
               <Card key={o.id} className="card-hover p-4">
-                <div className="truncate text-[13px] font-medium">{o.name}</div>
-                <div className="truncate text-[11.5px] text-ink-3">{o.institution}</div>
-                <div className="num mt-3 text-[15px]">{formatINR(o.value)}</div>
+                <div className="truncate text-[13.5px] font-semibold tracking-tight text-ink">{o.name}</div>
+                <div className="type-card-sub truncate">{o.institution}</div>
+                <div className="type-value mt-3">{formatINR(o.value)}</div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-ink-3">
                   <span className="flex items-center gap-1.5"><StatusDot status={o.manual ? "MANUAL" : "CONNECTED"} /> {o.manual ? "Manual" : "Connected"}</span>
                   <span>{relativeTime(o.lastSyncedAt)}</span>
@@ -192,15 +192,15 @@ function AccountCard({ a, busy, onSync, onRenew, onDisconnect }: { a: AccountVie
       <div className="flex items-start gap-3">
         <Institution name={a.institution} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-medium">{a.name}</div>
-          <div className="text-xs text-ink-3">
+          <div className="type-card-title truncate">{a.name}</div>
+          <div className="type-card-sub mt-0.5">
             {TYPE_LABEL[a.type] ?? a.type}
             {a.maskedNumber && <span className="font-mono"> · {a.maskedNumber}</span>}
           </div>
         </div>
         <div className="text-right">
-          <div className="num text-[16px] font-medium">{formatINR(a.value)}</div>
-          <div className="text-[11px] text-ink-3">{a.group === "CREDIT_CARD" ? "outstanding" : a.group === "INVESTMENT" ? "current value" : "balance"}</div>
+          <div className="type-value text-[18px]">{formatINR(a.value)}</div>
+          <div className="eyebrow mt-1">{a.group === "CREDIT_CARD" ? "outstanding" : a.group === "INVESTMENT" ? "current value" : "balance"}</div>
         </div>
       </div>
 
@@ -275,7 +275,7 @@ function ConnectDialog({ open, onClose }: { open: boolean; onClose: () => void }
         </p>
         {options.map((o) => (
           <div key={o.title} className="rounded-lg border border-line p-3.5">
-            <div className="text-[13px] font-medium">{o.title}</div>
+            <div className="text-[13.5px] font-semibold text-ink">{o.title}</div>
             <p className="mt-1 text-xs leading-relaxed text-ink-3">{o.body}</p>
           </div>
         ))}
