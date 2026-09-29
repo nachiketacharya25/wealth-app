@@ -16,6 +16,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -53,7 +55,6 @@
     "next": "^16.3.5",
     "react": "~19.2.8",
     "react-dom": "~19.2.8",
-    "recharts": "^3.10.1",
     "server-only": "^0.0.1",
     "shadcn": "^4.21.0",
     "swr": "^2.5.1",

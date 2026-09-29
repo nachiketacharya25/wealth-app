@@ -5,9 +5,9 @@ import type { NetWorthChart as NetWorthChartImpl } from "./NetWorthChart";
 import { Skeleton } from "@/components/ui/primitives";
 
 /**
- * Recharts is the largest library on the dashboard (~110 KB gzipped), and every chart renders
- * only after its data arrives. So chart code loads on demand, and pages call `preloadCharts` on
- * mount so the download runs in parallel with the data request rather than after it.
+ * Chart code is the largest bundle on the dashboard, and every chart renders only after its
+ * data arrives. So chart code loads on demand, and pages call `preloadCharts` on mount so the
+ * download runs in parallel with the data request rather than after it.
  */
 const load = {
   netWorth: () => import("./NetWorthChart"),

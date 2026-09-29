@@ -34,7 +34,7 @@ export function NetWorthChart({
       role="img"
       aria-label={`Net worth over ${range}: from ${formatINR(data[0]?.netWorth ?? 0)} to ${formatINR(data.at(-1)?.netWorth ?? 0)}`}
     >
-      <AreaChart data={data} xDataKey="date" animationDuration={1100} margin={{ top: 12, right: 8, bottom: 24, left: 0 }}>
+      <AreaChart data={data} xDataKey="date" animationDuration={1100} className="h-full" aspectRatio="auto" margin={{ top: 12, right: 8, bottom: 24, left: 0 }}>
         <Grid horizontal />
         {overlays.assets && <Area dataKey="assets" stroke={CHART.assets} strokeWidth={1.5} fillOpacity={0} showHighlight={false} />}
         {overlays.liabilities && <Area dataKey="liabilities" stroke={CHART.liabilities} strokeWidth={1.5} fillOpacity={0} showHighlight={false} />}
